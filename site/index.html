@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <title>tape: git synchronizes code. tape synchronizes what your agents know.</title>
-<meta name="description" content="Shared memory for your team's AI coding agents. What one teammate's agent learns reaches everyone else's moments later. Works with Claude Code, Codex, Antigravity, OpenCode, and Hermes.">
+<meta name="description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -101,7 +101,16 @@ p { text-wrap: pretty; }
 }
 .readout b { color: var(--signal); font-weight: 500; margin-right: 8px; }
 
-/* The moment: three lines that arrive in turn, then start over */
+.handoff-title { margin-bottom: 24px; }
+.moment { display: grid; }
+.scene { grid-area: 1 / 1; }
+.scene[aria-hidden=true] { visibility: hidden; }
+@media (min-width: 761px) { .share.benefits { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .moment .scene { grid-area: auto; visibility: visible; }
+  .scene + .scene { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  .moment .moment-row { opacity: 1; transform: none; }
+}
 .moment {
   margin-bottom: 16px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--dark);
 }
@@ -367,10 +376,10 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 <div class="wrap">
   <section class="hero">
     <h1 data-reveal-05>Git synchronizes code.<br>TAPE synchronizes what your agents know.</h1>
-    <p class="lede">Shared memory for your team’s AI coding agents. What one teammate’s agent learns through real work reaches everyone else’s moments later, even when nothing made it into Git.</p>
+    <p class="lede">Your agent starts where your teammate’s left off. What worked, what almost worked, and what to skip, shared moments after it’s learned, even if none of it made it into Git.</p>
     <div class="cta-row">
       <div class="install">
-        <span id="installCmd">pip install tape-drive &amp;&amp; tape init</span>
+        <span id="installCmd">python -m pip install . &amp;&amp; tape init</span>
         <button id="copyBtn" class="button-03 ghost" data-btn-03 type="button">copy</button>
       </div>
       <a class="button" href="https://github.com/SoFriendly/tape">
@@ -382,16 +391,25 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
         </span>
       </a>
     </div>
+    <p class="footnote">Private preview. Run from a trusted TAPE checkout with repository access.</p>
   </section>
 </div>
 
 <div class="stage"><canvas id="ascii-deck" aria-label="Animated multitrack tape: one track per agent moving past a playhead"></canvas></div>
 
 <div class="wrap">
-  <div class="moment" aria-label="An illustrative handoff between two teammates' agents">
-    <div class="moment-row"><span>your agent</span><p>I changed the timeout to eight seconds.</p></div>
-    <div class="moment-row is-tape"><span>tape</span><p>Julia’s agent reverted this 12 minutes ago on her machine. Retries doubled.</p></div>
-    <div class="moment-row"><span>your agent</span><p>Restoring four seconds. I’ll test backoff instead.</p></div>
+  <h2 class="handoff-title">Pick up what worked. Skip what didn’t.</h2>
+  <div class="moment" role="group" aria-label="Two illustrative handoffs">
+    <div class="scene">
+      <div class="moment-row"><span>you</span><p>Can we speed up the sync?</p></div>
+      <div class="moment-row is-tape"><span>tape</span><p>Julia’s agent prototyped a delta cache yesterday. Sync went from 4.1s to 1.3s. She didn’t merge it. Batching edge cases were still open.</p></div>
+      <div class="moment-row"><span>your agent</span><p>Starting from her approach and picking up the batching cases.</p></div>
+    </div>
+    <div class="scene">
+      <div class="moment-row"><span>your agent</span><p>I changed the timeout to eight seconds.</p></div>
+      <div class="moment-row is-tape"><span>tape</span><p>Julia’s agent reverted that change on Tuesday. She reported that retries doubled on slow connections.</p></div>
+      <div class="moment-row"><span>your agent</span><p>Restoring four seconds. I’ll test backoff instead.</p></div>
+    </div>
   </div>
   <div class="unit-bar">
     <div class="controls" role="group" aria-label="Transport">
@@ -400,28 +418,33 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
       <button class="tbtn" data-t="pause" aria-pressed="false">❚❚ pause</button>
       <button class="tbtn rec" data-t="rec" aria-pressed="false">● rec</button>
     </div>
-    <div class="readout"><b>hook</b><span id="readout">julia’s agent reverted 4s → 8s · 12 min ago · her machine</span></div>
+    <div class="readout"><b>hook</b><span id="readout">julia · delta cache · sync 4.1s → 1.3s</span></div>
   </div>
-  <p class="proof">Illustrative handoff. Measured: about 15 seconds from one Mac’s reversal to the other Mac’s agent in single trials, and 427 bytes per idle sync.</p>
+  <p class="proof">Illustrative handoffs. Automatic sharing can report supported timings, checks and reversals. Julia’s notes supply the open questions and merge status. A warning can arrive on the next request, after an edit.</p>
 </div>
 
 <div class="sheet">
 <div class="wrap">
   <h2 class="spec-title" data-reveal-05 data-scroll="top 97%">Temporal Agent Persistence Engine.</h2>
-  <p class="lede spec-lede">What was tried, what failed, under what conditions, and what replaced it.</p>
+  <p class="lede spec-lede">Every agent session ends with knowledge nobody wrote down. The spike that was promising. The setting that finally worked. The approach that fell apart on slow connections. TAPE keeps a timeline of what your agents recorded, with who learned it, when, and under what conditions, so the next agent builds on it instead of rediscovering it.</p>
 </div>
 
 <div class="stage"><canvas id="cart-canvas" aria-hidden="true"></canvas></div>
 
 <div class="wrap">
   <section class="section" id="seek">
-    <h2 data-reveal-05 data-scroll="top 97%">Git keeps what shipped. TAPE keeps what didn’t.</h2>
+    <h2 data-reveal-05 data-scroll="top 97%">Git keeps what shipped. TAPE keeps everything you learned getting there.</h2>
+    <div class="share benefits">
+      <div><div class="spec-word">Pick up where they left off.</div><p>Promising experiments, partial results and the next step they were about to try.</p></div>
+      <div><div class="spec-word">Skip what’s been ruled out.</div><p>Reverted changes and dead ends, with the reason and conditions when recorded.</p></div>
+      <div><div class="spec-word">Know what’s current.</div><p>Decisions, corrections and what replaced what, so your agent can check before acting on stale knowledge.</p></div>
+    </div>
 
     <div class="stops" role="group" aria-label="Timeline stops">
-      <button class="stop" data-idx="0" aria-pressed="false">mon · opencode<b>keep 4s timeout</b></button>
-      <button class="stop" data-idx="1" aria-pressed="true">tue · julia · claude code<b>try 8s, revert</b></button>
-      <button class="stop" data-idx="2" aria-pressed="false">wed · you · codex<b>warned on the next request</b></button>
-      <button class="stop" data-idx="3" aria-pressed="false">thu · tape drive<b>live .cart subscription</b></button>
+      <button class="stop" data-idx="0" aria-pressed="true">mon · julia<b>Prototypes a delta cache. Sync is 3× faster.</b></button>
+      <button class="stop" data-idx="1" aria-pressed="false">tue · julia’s agent<b>Batching hits an edge case. Work pauses.</b></button>
+      <button class="stop" data-idx="2" aria-pressed="false">wed · your agent<b>Picks up batching, warned off the 8s timeout</b></button>
+      <button class="stop" data-idx="3" aria-pressed="false">thu · team<b>The fix lands in Git</b></button>
     </div>
 
     <canvas id="ascii-wave" aria-label="Draggable magnetic waveform"></canvas>
@@ -454,7 +477,7 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
   <div class="frame" data-footer-frame>
     <div class="top" data-depth="1">
       <div class="cta">
-        <h2>One memory for your whole team’s agents.<br>No TAPE account required.</h2>
+        <h2>Stop starting from scratch.</h2>
         <a class="button" href="https://github.com/SoFriendly/tape">
           <span class="fill" aria-hidden="true"></span>
           <span class="label">View on GitHub</span>
@@ -515,54 +538,60 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
 <script src="ascii.js"></script>
 <script>
-// The hero moment: the three lines arrive in turn, hold, clear, and start over.
-const momentRows = [...document.querySelectorAll('.moment-row')];
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  momentRows.forEach(r => r.classList.add('in'));
-} else {
-  const playMoment = () => {
-    momentRows.forEach(r => r.classList.remove('in'));
-    [600, 2600, 5200].forEach((ms, i) => setTimeout(() => momentRows[i].classList.add('in'), ms));
-  };
-  playMoment();
-  setInterval(playMoment, 11000);
+// Reserve the larger scene's height so the transport never jumps.
+const scenes = [...document.querySelectorAll('.scene')];
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const readout = document.getElementById('readout');
+const labels = ['julia · delta cache · sync 4.1s → 1.3s', 'julia · timeout 4s → 8s · reverted'];
+let scene = 0;
+let timer;
+function playScene(index, mode = 'play') {
+  clearTimeout(timer);
+  scene = index;
+  scenes.forEach((panel, i) => {
+    const current = i === scene || motion.matches;
+    panel.setAttribute('aria-hidden', String(!current));
+    panel.querySelectorAll('.moment-row').forEach((row, j) => {
+      row.style.transitionDelay = current && mode === 'play' ? [0, 1.6, 6][j] + 's' : '0s';
+      row.classList.toggle('in', current);
+    });
+  });
+  readout.textContent = mode === 'rec' ? 'recording supported project signals locally' : labels[scene];
+  if (!motion.matches && mode === 'play') {
+    timer = setTimeout(() => playScene(1 - scene), 12000);
+  }
 }
-
-const READOUTS = {
-  rew:   'rewinding 73,273 turns to locate tuesday claude code revert…',
-  play:  'julia’s agent reverted 4s → 8s · 12 min ago · her machine',
-  pause: 'held at checkout/retry.py · citing session_7a1c turns 3 & 5',
-  rec:   'watching claude code, codex, antigravity & opencode into local .cart'
-};
+motion.addEventListener('change', () => playScene(scene, window.tapeTransport.mode));
+playScene(0);
 document.querySelectorAll('.tbtn').forEach(btn => {
   btn.onclick = () => {
     const mode = btn.dataset.t;
     window.tapeTransport.mode = mode;
     document.querySelectorAll('.tbtn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    document.getElementById('readout').textContent = READOUTS[mode];
+    playScene(mode === 'rew' ? 0 : scene, mode);
   };
 });
 
 const STOPS = [
   {
     pos: 0.14,
-    desc: 'Initial connection tests pass cleanly at 4 seconds. Recorded automatically alongside the pytest summary.',
-    code: `<span class="dim">opencode · checkout/retry.py</span>\ncheck  pytest tests/test_retry.py → 17 passed\nnote   timeout = 4.0s · normal connections ok`
+    desc: 'Julia tries caching only the changed records. One local run drops from 4.1 seconds to 1.3. Her teammate can see the comparison before there’s a pull request.',
+    code: `<span class="dim">mon · julia · sync.py</span>\nbefore   sync: 4.1s\nedit     delta_cache = True\n<span class="hi">after    sync: 1.3s</span>`
   },
   {
-    pos: 0.52,
-    desc: 'Slow connections improved, but dropped-connection retries doubled. Reverted before commit, so normally lost forever to Git.',
-    code: `<span class="dim">julia · claude code · turns 3 &amp; 5</span>\n<span class="hi">try</span>    timeout 4.0s → 8.0s\n<span class="hi">user</span>   "retries doubled on dropped connections. revert."\ntape   saved local reversal · git restore checkout/retry.py`
+    pos: 0.39,
+    desc: 'A final partial batch fails. Julia pauses and shares the open question. She also records why she reverted a longer timeout on slow connections.',
+    code: `<span class="dim">tue · julia · claude code</span>\ncheck    1 failed\n<span class="hi">note     check the last partial batch</span>\nrevert   8s → 4s · retries doubled`
   },
   {
-    pos: 0.72,
-    desc: 'Your Codex session, on another machine, makes the exact same 4s → 8s edit. On its next request, TAPE adds a short warning that cites Julia’s reversal, and the agent decides whether to revise.',
-    code: `<span class="dim">warning on the next request · silent on non-matches</span>\ncodex  i changed the timeout to eight seconds.\n<span class="hi">tape</span>   julia tried this tuesday in claude code. retries doubled. reverted.\ncodex  restoring 4s. testing backoff instead.`
+    pos: 0.65,
+    desc: 'Your agent picks up the batching work. When it tries eight seconds, Julia’s reversal appears on the next request. The agent restores four seconds and fixes the final batch.',
+    code: `<span class="dim">wed · your agent · codex</span>\nresume   delta cache · partial batches\n<span class="hi">tape     matching timeout edit reverted</span>\nkeep     timeout = 4s`
   },
   {
-    pos: 0.88,
-    desc: 'Subscribe a teammate’s Deck to a live encrypted project .cart stream. One agent’s verified discovery reaches another moments later, with no cloud required.',
-    code: `<span class="dim">project.cart · live subscription · ed25519</span>\nsync   +1 finding: "keep 4s timeout until backoff ships"\n<span class="hi">delta</span>  3,841 bytes (incremental · offline catch-up)\npriv   curated mode · encrypted · revocable in deck`
+    pos: 0.89,
+    desc: 'The regression test passes and the team merges the fix. Git has the code. The tape still explains why the timeout stayed at four seconds.',
+    code: `<span class="dim">thu · team · main</span>\ncheck    final partial batch passed\n<span class="hi">merged   delta cache with batching fix</span>\nretain   4s timeout`
   }
 ];
 
@@ -574,7 +603,7 @@ function selectStop(idx) {
   document.getElementById('scCode').innerHTML = s.code;
 }
 document.querySelectorAll('.stop').forEach(b => { b.onclick = () => selectStop(Number(b.dataset.idx)); });
-selectStop(1);
+selectStop(0);
 
 const wave = document.getElementById('ascii-wave');
 let dragging = false;
@@ -591,7 +620,7 @@ window.addEventListener('pointermove', (e) => { if (dragging) scrubAt(e); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
 // The copy button's letters belong to the scramble effect, so feedback goes in the command line.
-const INSTALL_CMD = 'pip install tape-drive && tape init';
+const INSTALL_CMD = 'python -m pip install . && tape init';
 document.getElementById('copyBtn').onclick = async () => {
   const cmd = document.getElementById('installCmd');
   try { await navigator.clipboard.writeText(INSTALL_CMD); cmd.textContent = 'copied to clipboard'; }

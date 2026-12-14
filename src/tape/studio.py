@@ -60,7 +60,7 @@ def opencode(path, project):
 def ingest(home, projects, user):
     """Poll trusted local logs. Publish only successful file stamps after capture."""
     cursor = home / "cursor.json"
-    policy = digest(["session-review-auto-v2", projects])
+    policy = digest(["session-review-auto-v3", projects])
     previous = json.loads(cursor.read_text()) if cursor.exists() else {}
     from .corrections import Watch
 

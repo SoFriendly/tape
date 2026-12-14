@@ -9,7 +9,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from . import antigravity
+from . import antigravity, experiment
 from .statements import message
 
 
@@ -201,6 +201,8 @@ class Trace:
         self.files = {}
         self.tags = {}
         self.cards = []
+        self.baseline = None
+        self.edit_times = {}
         self.changes = {}
         self.feedback = {}
         self.turn = 0
@@ -243,9 +245,13 @@ class Trace:
             }
         )
 
+        if outcome in ("improved", "passed_check"):
+            self.cards[-1]["evidence"]["edit_time"] = self.edit_times[first]
+
     def prompt(self, text):
         if not isinstance(text, str):
             return
+        self.baseline = None
         if (
             len(text) < 320
             and (m := _REJECT.search(text))
@@ -267,9 +273,13 @@ class Trace:
         self.tags = conditions(text)
 
     def edit(self, raw, old=None, new=None):
+        if self.files:
+            self.baseline = None
         f = filename(self.root, raw)
         if not f:
+            self.baseline = None
             return
+        self.edit_times[f] = self.ts
         pair = (
             (digest(old), digest(new))
             if isinstance(old, str) and isinstance(new, str) and old != new
@@ -301,6 +311,7 @@ class Trace:
         if pair:
             # Only retain closed-set transitions. Raw source and literals stay private.
             for feature in (
+                "delta_cache",
                 "cache",
                 "compression",
                 "prefetch",
@@ -358,6 +369,8 @@ class Trace:
                         args.get("newString", args.get("ReplacementContent")),
                     ),
                 )
+            else:
+                self.baseline = None
             return
         if name not in (
             "Bash",
@@ -368,12 +381,16 @@ class Trace:
             "apply_patch",
             "exec",
         ):
+            self.baseline = None
             return
         cmd = args.get("cmd", args.get("command", args.get("CommandLine", "")))
         if not isinstance(cmd, str) or args.get("workdir", str(self.root)) != str(
             self.root
         ):
+            self.baseline = None
             return
+        if name != "apply_patch":
+            experiment.observe(self, cmd, out, ok)
         if re.search(r"(?:^|[;&\n])\s*(?:cd |git -C )", cmd):
             return
         if cmd.strip() == "git rev-parse HEAD" and ok:
@@ -388,6 +405,8 @@ class Trace:
             self.files.clear()
             self.changes.clear()
             return
+        if name == "apply_patch" and not ok:
+            self.baseline = None
         if ok and name == "apply_patch":
             for path, old, new in patch_edits(cmd):
                 self.edit(path, old, new)
@@ -465,6 +484,7 @@ def traces(path, agent, roots):
                         helpers.clear()
                         for tr in found.values():
                             tr.files.clear()
+                            tr.baseline = None
                     continue
                 stamp = datetime.fromisoformat(
                     r.get("timestamp") or r.get("created_at", "")
@@ -516,6 +536,7 @@ def traces(path, agent, roots):
                         pending.clear()
                         for tr in found.values():
                             tr.files.clear()
+                            tr.baseline = None
                     t = trace(active)
                     if not t:
                         continue

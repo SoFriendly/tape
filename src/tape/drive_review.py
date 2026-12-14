@@ -86,6 +86,8 @@ def drafts(home, scope):
         key = digest([scope, c])
         label = Path(c["touched_files"][0]).name
         outcome = {
+            "passed_check": "a pytest run passed after the edit",
+            "improved": "a benchmark time decreased after the edit",
             "failed_check": "a check failed after the edit",
             "rejected": "the change was rejected",
             "reverted": "the change was reverted",

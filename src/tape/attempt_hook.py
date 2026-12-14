@@ -152,7 +152,7 @@ def match(root, event, cards, now):
         return
     words = re.findall("[a-z0-9]+", text.lower())
     for card in cards:
-        if card["timestamp"] > now:
+        if card["outcome"] in ("improved", "passed_check") or card["timestamp"] > now:
             continue
         for f in card["touched_files"]:
             if f in targets:

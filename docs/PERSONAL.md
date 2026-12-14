@@ -201,7 +201,7 @@ notes. Notes are local, unverified claims, never signed findings or user
 statements. Changes to a separate copy do not sync back automatically.
 [Two-profile replay](../results/portable-handoff.md)
 
-### Automatic failed-attempt drafts
+### Automatic experiment drafts
 
 Registered projects also get private `personal_auto` drafts under
 `~/.tape-private/attempts`. Inspect them with `tape-personal attempts` or in
@@ -211,6 +211,23 @@ A plain Git index reset does not prove a working-tree revert. A failed check
 does not establish a cause. Drafts retain restricted paths, known tag values,
 a short observed signal and source positions. Detection misses unsupported
 shell scripts, ambiguous results and edits made outside the session.
+
+A successful pytest summary after an edit to one file can produce a
+`passed_check` draft. A matching pair of timed runs can produce an
+`improved` draft. For example, run `python bench_sync.py`, edit one
+file, and repeat the same command within 30 minutes in one agent turn.
+The benchmark must print a single line such as `sync: 4.1s` before
+and `sync: 1.3s` afterward. Keep the input and environment fixed.
+The collector reads completed tool results. It never runs your benchmark.
+
+Supported metric names are sync, latency, startup, load, build, render,
+import and export. Units must match (`ms` or `s`). Commands include simple
+Python benchmark scripts, `make bench`, `cargo bench` and `npm run bench`.
+The card retains the two source positions, the edit position, a recognized
+feature toggle when available and the measurements. It cannot tell whether
+the edit caused the improvement, a branch was abandoned or a fix merged.
+Use a reviewed finding for the intended next step. Positive cards never
+trigger local reversal warnings.
 
 Setup installs prompt, edit and stop hooks for Codex and Claude Code.
 For a structured edit, the hook checks private fingerprints of the proposed

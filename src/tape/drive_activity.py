@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from . import auto_attempts as aa
-from . import catalog, machines, transcripts
+from . import catalog, experiment, machines, transcripts
 from .drive_stream import Node, digest, head, require
 
 FINDING_TYPES = ("statement", "observation", "hypothesis", "decision")
@@ -53,10 +53,19 @@ def _observations(node, p):
     for card in reversed(aa.read(Path.home().resolve(), root)):
         if card["timestamp"] < p["started"]:
             continue
+        evidence = card["evidence"]
+        if card["outcome"] in ("passed_check", "improved"):
+            edit_time = evidence.get("edit_time", 0)
+            baseline = (
+                evidence.get("baseline_time", 0)
+                if card["outcome"] == "improved"
+                else edit_time
+            )
+            if not p["started"] <= baseline <= edit_time <= card["timestamp"]:
+                continue
         projection = attempt(root, p["id"], card)
         if not projection:
             continue
-        evidence = card["evidence"]
         tags = projection["conditions"]
         edit = evidence.get("edit_turn")
         if type(edit) is int and edit < evidence["turn"]:
@@ -78,7 +87,7 @@ def attempt(root, stream, card):
     # Only derived, allowlisted signals. Never forward a draft, its free text,
     # original change hashes, paths outside the project or raw session identifiers.
     outcome = card["outcome"]
-    if outcome not in OUTCOMES:
+    if outcome not in OUTCOMES and outcome not in ("improved", "passed_check"):
         return
     file = aa.filename(root, card["touched_files"][0])
     if not file:
@@ -96,7 +105,28 @@ def attempt(root, stream, card):
     if sha := aa.revision(card["git_sha"]):
         tags["revision"] = sha
     e = card["evidence"]
-    text = OUTCOMES[outcome] + " in " + file + ". Cause unverified."
+    result = card.get("result", {})
+    if outcome == "improved":
+        # Leave room for all condition tags in the 12-field wire format.
+        if len(tags) + 5 > 12:
+            result = {k: v for k, v in result.items() if k != "feature"}
+        summary = experiment.improvement(result)
+        if not summary:
+            return
+        tags.update({k: result[k] for k in ("metric", "before", "after", "unit")})
+        if " after enabling " in summary:
+            tags["feature"] = result["feature"]
+        text = f"Benchmark in {file}: {summary}. Single comparison, cause unverified."
+    elif outcome == "passed_check":
+        count = result.get("passed")
+        if not isinstance(count, str) or not re.fullmatch("[1-9][0-9]{0,5}", count):
+            return
+        tags["passed"] = count
+        text = (
+            f"After editing {file}, pytest reported {count} passed. Coverage unknown."
+        )
+    else:
+        text = OUTCOMES[outcome] + " in " + file + ". Cause unverified."
     feedback = card.get("feedback", {}).get("quote", "")
     if aa.OBSERVATION.fullmatch(feedback):
         text += " User reported " + feedback.lower() + "."
@@ -379,7 +409,7 @@ def _first_delivery(node, stream, seq, session, now):
 
 
 def prompt_note(home, event, *, deliver=False):
-    """Match file and tags or a repeated literal edit. Never inject peer prose."""
+    """Match explicit performance requests, tagged files or repeated edits without peer prose."""
     if not (home / "subscriptions" / "streams.sqlite").is_file():
         return
     text = event.get("prompt", "")
@@ -400,10 +430,15 @@ def prompt_note(home, event, *, deliver=False):
         if not changes:
             return
     conditions = aa.conditions(text)
-    if not changes and (
-        not conditions
-        or not re.search(
-            r"(?i)\b(try|edit|change|retry|modify|update|implement|fix)\b", text
+    metric = experiment.requested_metric(text) if not changes else None
+    if (
+        not changes
+        and not metric
+        and (
+            not conditions
+            or not re.search(
+                r"(?i)\b(try|edit|change|retry|modify|update|implement|fix)\b", text
+            )
         )
     ):
         return
@@ -424,6 +459,7 @@ def prompt_note(home, event, *, deliver=False):
             if p["root"] != root or p["mode"] == "curated":
                 continue
             retired = set()
+            later = {}
             for seq, body in db.execute(
                 "SELECT seq,body FROM journal WHERE stream=? ORDER BY seq DESC LIMIT 250",
                 (stream,),
@@ -438,6 +474,29 @@ def prompt_note(home, event, *, deliver=False):
                     continue
                 tags = item["conditions"]
                 file = aa.filename(p["root"], tags.get("file"))
+                if metric:
+                    if not file or not 0 <= now - item["observed"] <= 90 * 86400:
+                        continue
+                    key = (item["author"], file)
+                    outcome = tags.get("outcome")
+                    if outcome != "improved":
+                        if outcome in OUTCOMES:
+                            later.setdefault(key, (outcome, seq, item["observed"]))
+                        continue
+                    if tags.get("metric") != metric or not (
+                        summary := experiment.improvement(tags)
+                    ):
+                        continue
+                    # Keep the evidence historical. Never echo a peer's free-form text.
+                    status = ""
+                    if key in later and later[key][2] >= item["observed"]:
+                        change, number, _ = later[key]
+                        status = f" Later on the same file: {OUTCOMES[change].lower()} (#{number})."
+                    warning = (
+                        f"[TAPE Drive] Contributor {item['author'][:12]} reported {summary}."
+                        f"{status} Single comparison, current status unknown. Source {stream[:12]} #{seq}."
+                    )
+                    break
                 if changes:
                     if not repeats(stream, tags, changes):
                         continue

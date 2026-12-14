@@ -85,8 +85,22 @@ device. Discovery through a repository never silently subscribes a device.
 | Mode | Outgoing records after opting in |
 | --- | --- |
 | Curated | Findings you type and explicitly sign, including corrections. |
-| Automatic | Curated plus supported check summaries and derived attempt signals. These include a relative filename, outcome, recorded conditions, optional revision, a restricted set of user observations and stream-specific change fingerprints for reversed edits. |
+| Automatic | Curated plus supported check summaries and derived attempt signals. These include passing pytest counts, paired benchmark timings, recognized feature toggles, a relative filename, outcome, recorded conditions, optional revision, a restricted set of user observations and stream-specific change fingerprints for reversed edits. |
 | Conversations | Automatic plus new supported user messages, assistant text, tool calls and results in the exact registered folder. Requires local full history to contribute. |
+
+In Automatic and Conversations modes, [supported comparisons](PERSONAL.md#automatic-experiment-drafts)
+can travel without a manual finding. Both measurements and the edit must
+fall inside the sharing window. Only the derived comparison goes into an
+attempt event. Conversations mode separately shares conversation content.
+Choose Curated if filenames, counts or timings are sensitive.
+
+A direct prompt such as “Can we speed up the sync?” can surface a peer’s
+recent sync measurement. The hook matches a small set of explicit optimization
+requests and quotes only validated fields. Later failures and reversals
+on the same file by that contributor can qualify the result. Open the
+cited stream entry to check scope, revision and conditions. A single pair
+of timings is a lead to investigate. It cannot establish a speedup in
+your checkout. [Synthetic handoff test](../tests/test_experiment.py)
 
 When publishing a finding, choose **Observation** for something you saw,
 **Hypothesis** for a proposed explanation, or **Decision** for a choice.

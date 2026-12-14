@@ -1471,7 +1471,7 @@ const irohNotice='Iroh uses public discovery and relays. Peers may see your IP a
 const liveCall=(action,data={})=>fetchData('/subscriptions',{method:'POST',body:JSON.stringify({action,...data})});
 const liveModes={
  curated:'Curated · only findings you explicitly publish',
- automatic:'Automatic · findings, checks, failed and reverted edits, filenames, edit fingerprints, conditions and limited feedback',
+ automatic:'Automatic · findings, checks, benchmark timings, supported feature toggles, failed and reverted edits, filenames, edit fingerprints, conditions and limited feedback',
  conversation:'Conversations · automatic updates plus new messages and tool activity recorded at this exact folder. Chats recorded under subfolders are excluded. Sensitive text can reach every subscriber and their coding agents'
 };
 const dlg=$('liveDialog'),liveForm=$('liveForm');
