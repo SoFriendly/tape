@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from . import auto_attempts as aa
-from . import catalog, experiment, machines, transcripts
+from . import catalog, drive_recall, experiment, machines, transcripts
 from .drive_stream import Node, digest, head, require
 
 FINDING_TYPES = ("statement", "observation", "hypothesis", "decision")
@@ -33,6 +33,7 @@ OUTCOMES = {
 
 def _observations(node, p):
     root = p["root"]
+    previous = {}
     for row in machines.local_rows(node.home, p["scope"]):
         source = row["source"]
         state = row["state"]
@@ -42,7 +43,16 @@ def _observations(node, p):
         for field in ("tests", "passed"):
             if field in state:
                 text += f" · {state[field]} {field}"
+        links = {}
+        if row["subject"] == "pytest" and source["timestamp"] >= p["started"]:
+            key = source["agent"], source["session"]
+            if key in previous and state["result"] == "failed":
+                links["previous_check"] = node.source_id(
+                    p["id"], ["check", previous[key]]
+                )
+            previous[key] = source
         yield {
+            "conditions": links,
             "kind": "check",
             "source": ["check", source],
             "agent": source["agent"],
@@ -429,6 +439,18 @@ def prompt_note(home, event, *, deliver=False):
         changes = proposed(root, event, roots=roots)
         if not changes:
             return
+    if event.get("hook_event_name") == "UserPromptSubmit" and drive_recall.eligible(text):
+        scopes = [k for k, v in projects.items() if root == v]
+        if len(scopes) == 1:
+            node = Node(home)
+            now = time.time()
+            if hit := drive_recall.history(node, scopes[0], root, text, now):
+                stream, seq, note = hit
+                if not deliver or _first_delivery(
+                    node, stream, seq, event.get("session_id"), now
+                ):
+                    return note
+                return
     conditions = aa.conditions(text)
     metric = experiment.requested_metric(text) if not changes else None
     if (

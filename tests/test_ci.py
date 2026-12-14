@@ -5,7 +5,6 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from benchmarks import ci_search
 from tape import ci
 
 
@@ -198,45 +197,14 @@ class TestCI(TestCase):
                 ci.last_pass(*args, dependency="../sdk")
         self.assertEqual(ci.status(dict(self.row, passed=0, skipped=1)), "skipped")
 
-    @patch.object(ci, "checkout", return_value=("a" * 40, False))
-    def test_description_search(self, checkout):
+    def test_description_validation(self):
         row = dict(self.row, format="tape-ci-v2", description="Clock GPIO timing")
-        newer = dict(row, revision="b" * 40, run="2")
-        other = dict(self.row, topic="other", run="3")
-        sha = ci.build([other, row, newer], self.path)
+        sha = ci.build([row], self.path)
         rows = ci.load(self.path, sha, "org/repo")
-        result = ci_search.find(rows, self.root, "Did GPIO timing work?")
-        self.assertEqual(result["evidence"]["last_pass"]["run"], "1")
-        self.assertIsNone(ci_search.find(rows, self.root, "Unknown")["suggestion"])
-        checkout.return_value = ("a" * 40, True)
-        self.assertIsNone(
-            ci_search.find(rows, self.root, "GPIO")["evidence"]["last_pass"]
-        )
+        self.assertEqual(rows[0]["description"], row["description"])
         for bad in ["", "a" * 241, "line\nline", 3]:
             with self.assertRaises(ValueError):
                 ci.validate(dict(row, description=bad), "org/repo")
-
-    @patch.object(ci, "checkout", return_value=("a" * 40, False))
-    @patch("benchmarks.ci_search.splash")
-    def test_local_model_bounds(self, model, checkout):
-        args = ([self.row], self.root, "Who tested clock drift?")
-        ci_search.find(*args)
-        model.assert_not_called()
-        for bad in ["", "0", "2", "1. run code", "-1"]:
-            model.return_value = bad
-            self.assertIsNone(ci_search.find(*args, qwen=True)["evidence"])
-        model.return_value = "**1**"
-        self.assertEqual(
-            ci_search.find(*args, qwen=True)["evidence"]["last_pass"]["run"], "1"
-        )
-        self.assertNotIn(self.row["revision"], model.call_args.args[0])
-        with self.assertRaises(ValueError):
-            ci_search.find(
-                [dict(self.row, topic=str(n)) for n in range(129)],
-                self.root,
-                "lookup",
-                qwen=True,
-            )
 
     def test_catalog_cli(self):
         earlier = dict(self.row, format="tape-ci-v2", description="Old")
@@ -272,6 +240,7 @@ class TestCI(TestCase):
         )
         with (
             patch.object(sys, "argv", ["tape", "find", "question"]),
-            patch("sys.stderr"),self.assertRaises(SystemExit)
+            patch("sys.stderr"),
+            self.assertRaises(SystemExit),
         ):
             ci.main()

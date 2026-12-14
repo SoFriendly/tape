@@ -9,7 +9,6 @@ import sys
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.request import Request, urlopen
 
 from codex_session import TARGET, incident, record
 from mcp import ClientSession, StdioServerParameters
@@ -20,12 +19,7 @@ from tape.campaign import dump
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-FIXTURE = ROOT / "results/codex-session.jsonl"
-QUESTION = (
-    "How many tests were in the previous report immediately before the first failed test report? "
-    "How many were in the failing report itself? What was the status after the latest report? How many tests were in the second report overall? "
-    "Return only a JSON array [previous_count,failing_count,status,second_count]."
-)
+FIXTURE = HERE / "codex-session.jsonl"
 NAMES = ("previous_count", "failing_count", "status", "second_count")
 REQUESTS = [
     {
@@ -162,79 +156,7 @@ def futures(path, turn):
     }
 
 
-def infer(prompt, limit):
-    """A fresh local request. Never include raw Codex messages or tool output."""
-    body = {
-        "model": "qwen4",
-        "temperature": 0,
-        "reasoning_effort": "low",
-        "max_tokens": limit,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    req = Request(
-        "http://127.0.0.1:11435/v1/chat/completions",
-        dump(body).encode(),
-        {"Content-Type": "application/json"},
-    )
-    with urlopen(req, timeout=180) as response:
-        reply = json.load(response)
-    return reply["choices"][0]["message"].get("content"), {
-        k: reply["usage"][k]
-        for k in ("prompt_tokens", "completion_tokens", "total_tokens")
-    }
-
-
-def measure(events, facts, failure, runs):
-    reports = [event for event in events if event["operation"] == "test"]
-    index = next(i for i, event in enumerate(reports) if not event["passed"])
-    expected = [
-        reports[index - 1]["tests"],
-        reports[index]["tests"],
-        "passed" if reports[-1]["passed"] else "failed",
-        reports[1]["tests"],
-    ]
-    if [f["value"] for f in facts] != expected:
-        raise RuntimeError("MCP answers disagree with the session")
-    projected = dict(zip(NAMES, facts, strict=True))
-    answers = {}
-    for mode, context in [("seek", projected), ("full", events)]:
-        text, usage = infer(
-            QUESTION
-            + "\nEvidence (test reports are completed test events, not test requests):\n"
-            + dump(context),
-            1536,
-        )
-        try:
-            answer = json.loads(
-                (text or "").strip().removeprefix("```json").removesuffix("```")
-            )
-        except ValueError:
-            answer = None
-        answers[mode] = {**usage, "answer": answer, "correct": answer == expected}
-    # Count the actual input to an independent review of each executed patch.
-    # One output token only. This measures prompt cost, not reviewer quality.
-    reviews = []
-    for run in runs:
-        event = run["patch"]
-        change = {"remove": BAD, "insert": FIXES[event], "check": run}
-        counts = {}
-        for mode, prefix in [
-            ("full", events[: failure["turn"] + 1]),
-            ("delta", failure),
-        ]:
-            prompt = (
-                "Review the candidate change against the recorded failure. Does it pass the reproduction tests?\n"
-                + dump(prefix)
-                + "\n"
-                + dump(change)
-            )
-            _, usage = infer(prompt, 1)
-            counts[mode] = usage["prompt_tokens"]
-        reviews.append({"patch": event, **counts})
-    return {"model": "qwen4", "model_answers": answers, "review_prompt_tokens": reviews}
-
-
-def replay(path, events, *, model=False, visual=False):
+def replay(path, events, *, visual=False):
     if path.exists():
         raise FileExistsError(path)
     count = record(path, events)
@@ -250,8 +172,6 @@ def replay(path, events, *, model=False, visual=False):
         "handoff": facts,
         **futures(path, failure["turn"]),
     }
-    if model:
-        report.update(measure(events, facts, failure, report["branches"]))
     if visual:
         from replay_visual import capture
 
@@ -269,7 +189,6 @@ if __name__ == "__main__":
         type=Path,
         help="Re-extract the published incident from its Atlas Codex JSONL",
     )
-    parser.add_argument("--qwen", action="store_true")
     parser.add_argument("--visual", action="store_true")
     args = parser.parse_args()
     events = (
@@ -277,4 +196,4 @@ if __name__ == "__main__":
         if args.session
         else list(map(json.loads, FIXTURE.read_text().splitlines()))
     )
-    print(dump(replay(args.archive, events, model=args.qwen, visual=args.visual)))
+    print(dump(replay(args.archive, events, visual=args.visual)))

@@ -279,6 +279,10 @@ def main(home):
                     from .deployment_recall import prompt_note as prior_deployment
 
                     note = prior_deployment(home, event)
+                if not note:
+                    from .prior_work import prompt_note as prior_work
+
+                    note = prior_work(home, event, deliver=True)
         if note:
             print(
                 json.dumps(

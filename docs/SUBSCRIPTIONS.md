@@ -4,7 +4,7 @@ A project stream connects one publisher to invited devices. Each device
 chooses one local project. The publisher receives contributions and puts
 them in order for everyone. No hosted TAPE account is required. **Start
 with a disposable project and Curated mode.** This is an experimental
-feature. [Read the two-machine results](../results/drive-subscription.md).
+feature. [Read the two-machine results](../results/live-handoff.md).
 
 ## Invite someone by link with Iroh
 
@@ -157,7 +157,7 @@ local observations. A collaborator can still copy or quote them.
   projects, symlinks, hidden directories and parent traversal. This lookup
   grants no additional publishing access. A warning adds context only. TAPE
   never approves, rewrites or blocks the tool call. In the [native Codex
-  trial](../results/drive-subscription.md#native-codex-handoff), the hook ran
+  trial](../results/live-handoff.md), the hook ran
   before the edit but the model saw the warning on its next request,
   after the file changed. With a session ID,
   the hook suppresses repeat warnings for the same stream entry in that
@@ -240,7 +240,7 @@ Keep the file and passphrase out of Git, chat logs and model prompts.
 The publisher does not have to be online for an import. A checkpoint
 cannot create a subscription or reactivate an unsubscribed device. This
 operation does not restore a lost publisher identity. For the measured
-size and timing tradeoff, see the [two-Mac comparison](../results/drive-subscription.md#checkpoint-or-live-catch-up).
+size and timing tradeoff, see the [two-Mac comparison](../results/live-handoff.md#delivery-and-cost).
 
 The active database and key live in the private installation's
 `subscriptions/` directory. They are protected by local file permissions,

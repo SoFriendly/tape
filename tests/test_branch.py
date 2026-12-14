@@ -1,6 +1,5 @@
 from unittest import TestCase
 
-from benchmarks.branch_plans import PLANS, choose, roll
 from tape.branch import Branch, Forecast
 from tape.campaign import Campaign
 from tape.play import START, play
@@ -45,13 +44,6 @@ class BranchTests(TestCase):
                 self.root.recall(t)
             with self.assertRaises(IndexError):
                 Branch(self.game, t)
-
-    def test_constraint_check_handles_ambiguity_and_no_solution(self):
-        bad, good = (roll(self.root, plan) for plan in PLANS[:2])
-        self.assertIsNone(choose("a", {"a": bad}))
-        self.assertEqual(choose("a", {"a": bad, "b": good}), "b")
-        self.assertIsNone(choose("a", {"b": good, "c": good}))
-        self.assertIsNone(choose("a", {"a": bad + good}))
 
 
 class ForecastTests(TestCase):

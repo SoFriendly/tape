@@ -23,7 +23,7 @@ tape        Julia’s agent reverted that change Tuesday. Retries doubled on slo
 your agent  Restoring four seconds. I’ll test backoff instead.
 ```
 
-*Illustrative handoffs ([tests/test_auto_attempts.py](tests/test_auto_attempts.py)). Automatic capture reports supported checks, timings and reversals; human notes supply open questions and merge status. In our [two-Mac Codex test](results/drive-subscription.md#native-codex-handoff), warnings arrived after an edit in the agent’s next request. [See measured replay limits](#would-tape-have-spoken-up).*
+*Illustrative handoffs ([tests/test_auto_attempts.py](tests/test_auto_attempts.py)). Automatic capture reports supported checks, timings and reversals; human notes supply open questions and merge status. [See live two-Mac benchmark](results/live-handoff.md) and [replay limits](#would-tape-have-spoken-up).*
 
 ## Why not just `AGENTS.md`?
 
@@ -101,9 +101,8 @@ Everything is **private by default**. No TAPE cloud account is required.
 | [Local history capture](results/personal-archive.md) | **73,273 turns** imported and SHA-256 verified across Claude Code, Codex, Hermes, and Antigravity (0 scan errors). |
 | [Pinned dependency CI lookup](results/ci-pins.md) | **35/35** SDK lookups matched the exact pinned revision across five checkouts (latest green run was wrong 35/35 times). |
 | [Portable private handoff](results/portable-handoff.md) | Two fresh MCP profiles preserved **61,759** original turns, appended two notes, and rechecked six citations. |
-| [Two-Mac live reversal sync](results/drive-subscription.md#automatic-handoff-on-tape-project-discovery) | Reversal synced across two Macs in **10.39 s** in a controlled trial (single-trial pilot; see caveats in report). |
-
-For single-machine search, SQLite FTS can be faster ([see controls](results/drive-subscription.md#controls)).
+| [Two-Mac live handoff](results/live-handoff.md) | Drive cited **2/5** prior results vs 0/5 for Raw and static AGENTS.md. No alerts on 5 controls. Actions matched static guidance throughout. |
+| [Two-Mac live Drive handoff](results/live-handoff.md) | **63 ms** median Atlas → Studio sync (`101 ms` p95), **0/5** false alarms on controls (0 injected bytes), **2/5** automatic hook hits (`cache` + `restore`, ~64 tokens). |
 
 ## Would TAPE have spoken up?
 

@@ -751,9 +751,10 @@ def hook_response(home, event):
 def prompt_notes(home, event, *, deliver=False):
     """One delivery policy for the installed hook and local Deck preview."""
     from .approved import prompt_note as approved_note
-    from .drive_activity import prompt_note as subscription_note
     from .deployment_recall import prompt_note as deployment_note
+    from .drive_activity import prompt_note as subscription_note
     from .drive_projects import prompt_note as drive_note
+    from .prior_work import prompt_note as prior_note
     from .source_time import asks_as_of
 
     notes = {}
@@ -763,6 +764,7 @@ def prompt_notes(home, event, *, deliver=False):
             ("drive", drive_note),
             ("subscription", subscription_note),
             ("deployment", deployment_note),
+            ("prior", prior_note),
         ):
             if channel != "approved" and asks_as_of(event.get("prompt")):
                 continue
@@ -771,7 +773,7 @@ def prompt_notes(home, event, *, deliver=False):
             try:
                 message = (
                     fn(home, event, deliver=deliver)
-                    if channel == "subscription"
+                    if channel in ("subscription", "prior")
                     else fn(home, event)
                 )
                 if message:

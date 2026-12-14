@@ -199,7 +199,6 @@ new key for a correction. Reusing a key with identical contents returns
 the original page. Conflicting changes are rejected. Keep secrets out of
 notes. Notes are local, unverified claims, never signed findings or user
 statements. Changes to a separate copy do not sync back automatically.
-[Two-profile replay](../results/portable-handoff.md)
 
 ### Automatic experiment drafts
 
@@ -250,7 +249,7 @@ A prior inverse edit can establish a reversal. Only a restricted, explicit
 user report alongside a rejection can supply observations such as “retries
 doubled.” The hook cannot infer a slowdown from a diff. A proposal made
 only in chat does not supply an edit. Filename-only events and prompt
-matches have weaker evidence. [Two-machine replay](../results/reverted-edits.md)
+matches have weaker evidence.
 
 Warnings compare recorded revisions with HEAD and working files when possible. Optional
 `.tape/conditions.json` checkout values and explicit prompt tags can corroborate

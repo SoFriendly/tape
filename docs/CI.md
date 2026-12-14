@@ -2,7 +2,7 @@
 
 A maintainer publishes a small `context.cart` next to a CI run. A contributor can ask
 “Which run passed on my dependency pin?” without access to the maintainer's assistant,
-original checkout or log server. [Local demonstration and controls](../results/ci-pins.md).
+original checkout or log server.
 
 ## Produce
 
