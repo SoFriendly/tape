@@ -1,0 +1,24 @@
+{
+  "count": 256,
+  "checkpoint_bytes": 57944,
+  "save_ms": 2032.98,
+  "save_and_ssh_ms": 2081.03,
+  "verify_import_ms": 1678.36,
+  "total_ms": 3759.39,
+  "live_only": {
+    "received": 207623,
+    "sent": 5585,
+    "frames": 256,
+    "rounds": 32,
+    "elapsed_ms": 1526.42
+  },
+  "after_import": {
+    "received": 1729,
+    "sent": 676,
+    "frames": 2,
+    "rounds": 1,
+    "elapsed_ms": 36.31
+  },
+  "same_final_head": true,
+  "final_sequence": 258
+}

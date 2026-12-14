@@ -1,0 +1,50 @@
+name: TAPE CI evidence
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[mcp]' pytest
+      - name: Run portable tests
+        id: tests
+        run: |
+          rc=0
+          python -m pytest -q tests/test_ci.py tests/test_recorder.py --junitxml="$RUNNER_TEMP/report.xml" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - name: Build allowlisted evidence
+        env:
+          TEST_RC: ${{ steps.tests.outputs.rc }}
+        run: |
+          mkdir "$RUNNER_TEMP/evidence"
+          cd "$RUNNER_TEMP/evidence"
+          tape build --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
+            --run "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --topic memory --suite portable \
+            --junit "$RUNNER_TEMP/report.xml" > SHA256
+          tape recall --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
+            --sha256 "$(cat SHA256)" --topic memory --suite portable --matching \
+            | python -c 'import json,os,sys; r=json.load(sys.stdin)["history"][0]; assert r["status"] == ("passed" if os.environ["TEST_RC"]=="0" else "failed")'
+          echo "context.cart SHA-256 $(cat SHA256)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tape-context-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/evidence/context.cart
+            ${{ runner.temp }}/evidence/SHA256
+          if-no-files-found: error
+      - name: Preserve test failure
+        if: steps.tests.outputs.rc == '1'
+        run: exit 1

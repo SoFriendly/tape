@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tape — git synchronizes code. tape synchronizes what your agents know.</title>
+<meta name="description" content="Live, shared temporal memory for AI agents across Claude Code, Codex, Antigravity, OpenCode, and Hermes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --dark: #111112;
+  --ink: #111111;
+  --muted: #7c7c77;
+  --line: #e4e4de;
+  --signal: #ff3b1d;
+  --orange: #ff683d;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+code, pre { font-family: var(--mono); }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 28px; }
+
+/* Whisper-quiet nav */
+header { padding: 28px 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; font: 600 18px var(--sans); letter-spacing: -0.03em; }
+.logo {
+  font: 18px/1 ui-monospace, Menlo, monospace; color: #1e1e19; background: var(--orange);
+  padding: 6px 7px 9px; border-radius: 5px; position: relative; line-height: 1;
+}
+.logo b { font-size: 11px; }
+.logo::after {
+  content: ''; position: absolute; border-bottom: 4px solid var(--bg);
+  border-inline: 3px solid transparent; bottom: 0; left: 10px; right: 10px;
+}
+.nav { display: flex; gap: 24px; font: 400 12px var(--mono); color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+
+/* Hero: Maximum negative space, quiet Swiss neo-grotesque */
+.hero { padding: 72px 0 96px; }
+h1 {
+  margin: 0 0 18px;
+  font: 500 clamp(32px, 4.2vw, 48px)/1.1 var(--sans);
+  letter-spacing: -0.035em;
+  max-width: 24ch;
+}
+.lede {
+  margin: 0 0 36px;
+  font: 400 16px/1.6 var(--sans);
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+/* Single floating hardware cassette unit */
+.unit {
+  background: var(--dark);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #1d1e20;
+  margin-bottom: 24px;
+}
+#ascii-deck {
+  display: block; width: 100%; height: 320px; cursor: crosshair;
+}
+.unit-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 18px;
+  border-top: 1px solid #222326;
+  background: #0c0c0d;
+  flex-wrap: wrap;
+}
+.controls { display: flex; gap: 4px; }
+.tbtn {
+  background: transparent; color: #7e8086; border: 1px solid transparent;
+  padding: 5px 10px; border-radius: 4px; font: 400 11px var(--mono);
+  cursor: pointer; transition: color 0.12s, background 0.12s;
+}
+.tbtn:hover { color: #f5f5f2; }
+.tbtn[aria-pressed="true"] { color: #f5f5f2; background: #1d1e22; border-color: #2f3137; }
+.tbtn.rec[aria-pressed="true"] { color: var(--signal); border-color: rgba(255,59,29,0.45); }
+.readout {
+  font: 400 12px var(--mono); color: #a6a8ad;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.readout b { color: var(--signal); font-weight: 500; margin-right: 8px; }
+
+/* Quiet 1-line install bar */
+.install {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 13px 16px; border: 1px solid var(--line); background: var(--surface);
+  font: 400 13px var(--mono);
+}
+.install button {
+  background: transparent; border: 0; padding: 2px 6px;
+  font: 500 12px var(--mono); color: var(--muted); cursor: pointer;
+}
+.install button:hover { color: var(--ink); }
+
+/* Section: Unboxed Ink-on-Paper Scrubber */
+.section { padding: 84px 0; border-top: 1px solid var(--line); }
+.kicker { font: 500 11px var(--mono); letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin: 0 0 12px; }
+h2 { margin: 0 0 36px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter-spacing: -0.025em; }
+
+.stops {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-bottom: 18px;
+}
+.stop {
+  background: transparent; border: 0; border-top: 1px solid var(--line);
+  padding: 12px 0 0; text-align: left; cursor: pointer; color: var(--muted);
+  font: 400 11px var(--mono); transition: border-color 0.12s;
+}
+.stop b { display: block; margin-top: 4px; font: 500 13.5px var(--sans); color: var(--ink); }
+.stop[aria-pressed="true"] { border-top: 2px solid var(--signal); padding-top: 11px; color: var(--signal); }
+
+#ascii-wave {
+  display: block; width: 100%; height: 96px; cursor: ew-resize;
+  margin-bottom: 24px;
+}
+.trace {
+  display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: start;
+}
+.trace p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.trace pre {
+  margin: 0; padding: 16px 18px; background: var(--surface);
+  border: 1px solid var(--line); font: 400 12.5px/1.65 var(--mono);
+  white-space: pre-wrap; color: var(--ink);
+}
+.hi { color: var(--signal); font-weight: 500; }
+.dim { color: var(--muted); }
+
+/* Kinetic ASCII T · A · P · E Step-Sequencer Band */
+.spec-row {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.spec-col {
+  padding: 40px 24px 36px;
+  border-right: 1px solid var(--line);
+  transition: background 0.16s;
+  cursor: default;
+}
+.spec-col:last-child { border-right: 0; }
+.spec-col:hover { background: var(--surface); }
+.tape-glyph { display: block; width: 76px; height: 76px; margin-bottom: 20px; }
+.spec-word { font: 500 16px/1.3 var(--sans); letter-spacing: -0.015em; color: var(--ink); margin-bottom: 8px; }
+.spec-lbl { font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
+
+/* Clean Deck Preview */
+.deck-img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.footnote {
+  margin: 20px 0 0; font: 400 12px/1.6 var(--mono); color: var(--muted);
+}
+
+footer {
+  padding: 44px 0 56px; border-top: 1px solid var(--line);
+  font: 400 12px var(--mono); color: var(--muted);
+}
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .stops, .spec-row { grid-template-columns: 1fr 1fr; }
+  .spec-col { border-bottom: 1px solid var(--line); }
+  .spec-col:nth-child(2n) { border-right: 0; }
+  .trace { grid-template-columns: 1fr; gap: 16px; }
+  #ascii-deck { height: 240px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a href="#" class="brand">
+      <div class="logo" aria-hidden="true">◉<b>━</b>◉</div>
+      <span>TAPE</span>
+    </a>
+    <nav class="nav">
+      <a href="#seek">seek</a>
+      <a href="#deck">deck</a>
+      <a href="../README.md">github</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Git synchronizes code.<br>TAPE synchronizes what your agents know.</h1>
+    <p class="lede">Live, shared temporal memory across Claude Code, Codex, Antigravity, OpenCode, and Hermes. One agent learns something through real work; another benefits moments later—even when nothing made it into Git.</p>
+
+    <div class="unit">
+      <canvas id="ascii-deck" aria-label="Animated ASCII dual-reel cassette"></canvas>
+      <div class="unit-bar">
+        <div class="controls" role="group" aria-label="Transport">
+          <button class="tbtn" data-t="rew" aria-pressed="false">◀◀ rew</button>
+          <button class="tbtn" data-t="play" aria-pressed="true">▶ play</button>
+          <button class="tbtn" data-t="pause" aria-pressed="false">❚❚ pause</button>
+          <button class="tbtn rec" data-t="rec" aria-pressed="false">● rec</button>
+        </div>
+        <div class="readout"><b>hook</b><span id="readout">codex proposed 4s → 8s · reverted tuesday in claude code</span></div>
+      </div>
+    </div>
+
+    <div class="install">
+      <span>python -m pip install . &amp;&amp; tape init</span>
+      <button id="copyBtn" type="button">copy</button>
+    </div>
+  </section>
+
+  <div class="spec-row" aria-label="What TAPE stands for">
+    <div class="spec-col">
+      <canvas class="tape-glyph" data-letter="T" aria-hidden="true"></canvas>
+      <div class="spec-word">Temporal</div>
+      <div class="spec-lbl">Chronology, conditions, corrections, and reverted experiments.</div>
+    </div>
+    <div class="spec-col">
+      <canvas class="tape-glyph" data-letter="A" aria-hidden="true"></canvas>
+      <div class="spec-word">Agent</div>
+      <div class="spec-lbl">Claude Code, Codex, Antigravity, OpenCode, and Hermes.</div>
+    </div>
+    <div class="spec-col">
+      <canvas class="tape-glyph" data-letter="P" aria-hidden="true"></canvas>
+      <div class="spec-word">Persistence</div>
+      <div class="spec-lbl">Portable .cart cartridges on local SQLite + Zstandard.</div>
+    </div>
+    <div class="spec-col">
+      <canvas class="tape-glyph" data-letter="E" aria-hidden="true"></canvas>
+      <div class="spec-word">Engine</div>
+      <div class="spec-lbl">Encrypted live subscriptions and quiet proactive recall.</div>
+    </div>
+  </div>
+
+  <section class="section" id="seek" style="border-top:0">
+    <h2>What you decided, and when you changed your mind.</h2>
+
+    <div class="stops" role="group" aria-label="Timeline stops">
+      <button class="stop" data-idx="0" aria-pressed="false">mon · opencode<b>keep 4s timeout</b></button>
+      <button class="stop" data-idx="1" aria-pressed="true">tue · claude code<b>try 8s, revert</b></button>
+      <button class="stop" data-idx="2" aria-pressed="false">wed · codex<b>pre-edit warning</b></button>
+      <button class="stop" data-idx="3" aria-pressed="false">thu · tape drive<b>live .cart subscription</b></button>
+    </div>
+
+    <canvas id="ascii-wave" aria-label="Draggable magnetic waveform"></canvas>
+
+    <div class="trace">
+      <p id="scDesc"></p>
+      <pre id="scCode"></pre>
+    </div>
+  </section>
+
+  <section class="section" id="deck">
+    <h2>Subscribe, share, and revoke live project cartridges.</h2>
+    <img class="deck-img" src="deck-conversations.png" alt="TAPE Deck showing conversations across Claude Code and Codex">
+    <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>TAPE · Temporal Agent Persistence Engine · Apache 2.0</span>
+    <span>zero cloud account required</span>
+  </div>
+</footer>
+
+<script src="ascii.js"></script>
+<script>
+const READOUTS = {
+  rew:   'rewinding 73,273 turns to locate tuesday claude code revert…',
+  play:  'codex proposed 4s → 8s · reverted tuesday in claude code',
+  pause: 'held at checkout/retry.py · citing session_7a1c turns 3 & 5',
+  rec:   'watching claude code, codex, antigravity & opencode into local .cart'
+};
+document.querySelectorAll('.tbtn').forEach(btn => {
+  btn.onclick = () => {
+    const mode = btn.dataset.t;
+    window.tapeTransport.mode = mode;
+    document.querySelectorAll('.tbtn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    document.getElementById('readout').textContent = READOUTS[mode];
+  };
+});
+
+const STOPS = [
+  {
+    pos: 0.14,
+    desc: 'Initial connection tests pass cleanly at 4 seconds. Recorded automatically alongside the pytest summary.',
+    code: `<span class="dim">opencode · checkout/retry.py</span>\ncheck  pytest tests/test_retry.py → 17 passed\nnote   timeout = 4.0s · normal connections ok`
+  },
+  {
+    pos: 0.52,
+    desc: 'Slow connections improved, but dropped-connection retries doubled. Reverted before commit—normally lost forever to Git.',
+    code: `<span class="dim">claude code · turns 3 &amp; 5</span>\n<span class="hi">try</span>    timeout 4.0s → 8.0s\n<span class="hi">user</span>   "retries doubled on dropped connections. revert."\ntape   saved local reversal · git restore checkout/retry.py`
+  },
+  {
+    pos: 0.72,
+    desc: 'A fresh Codex session proposes the exact same 4s → 8s edit. The pre-edit hook quietly injects 70 tokens before the edit runs.',
+    code: `<span class="dim">pre-edit hook · 0 bytes on non-matches</span>\ncodex  i’ll raise the timeout to eight seconds.\n<span class="hi">tape</span>   tried tuesday in claude code. retries doubled. reverted.\ncodex  keeping 4s — testing backoff instead.`
+  },
+  {
+    pos: 0.88,
+    desc: 'Subscribe a teammate’s Deck to a live encrypted project .cart stream. One agent’s verified discovery reaches another moments later—no cloud required.',
+    code: `<span class="dim">project.cart · live subscription · ed25519</span>\nsync   +1 finding: "keep 4s timeout until backoff ships"\n<span class="hi">delta</span>  3,841 bytes (incremental · offline catch-up)\npriv   curated mode · encrypted · revocable in deck`
+  }
+];
+
+function selectStop(idx) {
+  const s = STOPS[idx];
+  window.tapeTransport.scrub = s.pos;
+  document.querySelectorAll('.stop').forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
+  document.getElementById('scDesc').textContent = s.desc;
+  document.getElementById('scCode').innerHTML = s.code;
+}
+document.querySelectorAll('.stop').forEach(b => { b.onclick = () => selectStop(Number(b.dataset.idx)); });
+selectStop(1);
+
+const wave = document.getElementById('ascii-wave');
+let dragging = false;
+function scrubAt(e) {
+  const r = wave.getBoundingClientRect();
+  const u = Math.max(0.02, Math.min(0.98, (e.clientX - r.left) / r.width));
+  let best = 0, bestD = 9;
+  STOPS.forEach((s, i) => { const d = Math.abs(s.pos - u); if (d < bestD) { bestD = d; best = i; } });
+  selectStop(best);
+  window.tapeTransport.scrub = u;
+}
+wave.addEventListener('pointerdown', (e) => { dragging = true; scrubAt(e); });
+window.addEventListener('pointermove', (e) => { if (dragging) scrubAt(e); });
+window.addEventListener('pointerup', () => { dragging = false; });
+
+document.getElementById('copyBtn').onclick = async (e) => {
+  const btn = e.target;
+  try { await navigator.clipboard.writeText('python -m pip install . && tape init'); btn.textContent = 'copied'; }
+  catch { btn.textContent = 'copy'; }
+  setTimeout(() => btn.textContent = 'copy', 1600);
+};
+</script>
+</body>
+</html>

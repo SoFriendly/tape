@@ -1,0 +1,9 @@
+{
+  "claim_ms": 139.52,
+  "approval_read_ms": 29.21,
+  "exchange_ms": 34.73,
+  "frames": 2,
+  "pending_before_approval": true,
+  "refused_after_revoke": true,
+  "public_discovery": false
+}

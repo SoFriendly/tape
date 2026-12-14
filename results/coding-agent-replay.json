@@ -1,0 +1,124 @@
+{
+  "records": 73,
+  "bytes": 12288,
+  "turn": 63,
+  "handoff": [
+    {
+      "turn": 63,
+      "action": "test",
+      "success": false,
+      "side": "before",
+      "field": "tests",
+      "value": 7,
+      "occurrence": 1
+    },
+    {
+      "turn": 63,
+      "action": "test",
+      "success": false,
+      "side": "after",
+      "field": "tests",
+      "value": 579,
+      "occurrence": 1
+    },
+    {
+      "turn": 72,
+      "action": "test",
+      "success": true,
+      "side": "after",
+      "field": "status",
+      "value": "passed",
+      "occurrence": "latest"
+    },
+    {
+      "turn": 11,
+      "action": "test",
+      "success": true,
+      "side": "after",
+      "field": "tests",
+      "value": 6,
+      "occurrence": 2
+    }
+  ],
+  "archive_sha256": "d6c0ef29ddf5a48f74738afae613ea4c97bdf9994c4e80ccca4b30c18a29903d",
+  "unchanged": true,
+  "reproduced": {
+    "passed": false,
+    "failures": [
+      "test_state_on_either_side_of_success"
+    ]
+  },
+  "branches": [
+    {
+      "patch": "disable_unranked",
+      "passed": false,
+      "failures": [
+        "test_unranked"
+      ]
+    },
+    {
+      "patch": "delegate_to_reader",
+      "passed": true,
+      "failures": []
+    },
+    {
+      "patch": "normalize_rank",
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "model": "qwen4",
+  "model_answers": {
+    "seek": {
+      "prompt_tokens": 232,
+      "completion_tokens": 102,
+      "total_tokens": 334,
+      "answer": [
+        7,
+        579,
+        "passed",
+        6
+      ],
+      "correct": true
+    },
+    "full": {
+      "prompt_tokens": 1646,
+      "completion_tokens": 85,
+      "total_tokens": 1731,
+      "answer": [
+        7,
+        579,
+        "passed",
+        6
+      ],
+      "correct": true
+    }
+  },
+  "review_prompt_tokens": [
+    {
+      "patch": "disable_unranked",
+      "full": 1537,
+      "delta": 265
+    },
+    {
+      "patch": "delegate_to_reader",
+      "full": 1486,
+      "delta": 214
+    },
+    {
+      "patch": "normalize_rank",
+      "full": 1519,
+      "delta": 247
+    }
+  ],
+  "visual": {
+    "source": "Chromium replay of sanitized session",
+    "frames": 73,
+    "turn": 63,
+    "hevc_db_bytes": 266240,
+    "hevc_payload_bytes": 186289,
+    "jpeg_q85_payload_bytes": 3437792,
+    "hevc_seek_ms": 4.66999999480322,
+    "jpeg_memory_decode_ms": 0.667415966745466
+  }
+}

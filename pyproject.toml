@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tape-memory"
+version = "0.1.0"
+description = "Embedded temporal memory, agent replay and optional visual evidence"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42",
+    "mcp>=1.12,<2",
+    "pyyaml>=6,<7",
+    "numpy>=1.26",
+    "pillow>=13.0.0",
+    "zstandard>=0.26.0",
+]
+
+[tool.setuptools.package-data]
+tape = ["native/*.mm", "deck_ui/*"]
+
+[project.scripts]
+tape-build = "tape.build_receipt:main"
+tape-camera = "tape.camera:main"
+tape-deck = "tape.deck:main"
+tape-trial = "tape.trials:main"
+tape-capture = "tape.session_reports:main"
+tape-personal = "tape.peer:main"
+tape-review = "tape.review:main"
+tape-github = "tape.team:main"
+tape = "tape.ci:main"
+tape-memory = "tape.history:main"
+tape-mcp = "tape.mcp_server:main"
+tape-share = "tape.shared:main"
+tape-feed = "tape.feed:main"
+
+[project.optional-dependencies]
+iroh = ["iroh==1.2.0"]
+related = ["fastembed>=0.9.1,<0.10"]
+team = ["cryptography>=42", "mcp>=1.12,<2", "pyrage>=1.4,<2", "pyyaml>=6,<7"]
+mcp = ["mcp>=1.12,<2", "pyyaml>=6,<7"]
+fast-recall = [
+    "msgspec>=0.23",
+]

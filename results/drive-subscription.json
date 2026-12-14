@@ -1,0 +1,44 @@
+{
+  "captured": 3,
+  "capture_ms": 23.66,
+  "fresh_mcp_hits": 1,
+  "first": {
+    "received": 2725,
+    "sent": 173,
+    "frames": 3,
+    "rounds": 1,
+    "elapsed_ms": 40.14
+  },
+  "empty": {
+    "received": 251,
+    "sent": 173,
+    "frames": 0,
+    "rounds": 1,
+    "elapsed_ms": 36.42
+  },
+  "catch_up": {
+    "received": 20110,
+    "sent": 2699,
+    "frames": 26,
+    "rounds": 4,
+    "elapsed_ms": 132.42
+  },
+  "total": 29,
+  "controls": {
+    "median_lookup_us": {
+      "sqlite_fts": 10.1,
+      "subscription": 479.6
+    },
+    "sqlite_fts_bytes": 49152,
+    "zstd_full_history_bytes": 6882,
+    "sqlite_empty_delta_json_bytes": 2
+  },
+  "idle_median_ms": 35.575,
+  "idle_payload_bytes": 427,
+  "full_signed_history_bytes": 21579,
+  "subscriber_sqlite_bytes": 90112,
+  "revoked": true,
+  "hook_positive": 1,
+  "hook_negative": 2,
+  "wrong_alerts": 0
+}

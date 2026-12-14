@@ -1,0 +1,9 @@
+name: tape-memory
+version: 0.1.0
+description: Capture session messages and tool results automatically with scoped temporal recall.
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call
+  - post_llm_call
+provides_tools:
+  - tape_recall

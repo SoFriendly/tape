@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAPE Deck</title><link rel="stylesheet" href="/deck.css"><script src="/deck.js" defer></script></head>
+<body><header><div class="bar"><div class="logo" aria-hidden="true">◉<b>━</b>◉</div><strong>TAPE <span>Deck</span></strong><div id="mode">LOCAL</div><button id="refresh">↻ Refresh</button></div></header>
+<main>
+<nav><button hidden id="conversations" aria-pressed="false">Conversations</button><button id="timeline" aria-pressed="true">Memory</button><button hidden id="catalog" aria-pressed="false">Projects</button><button hidden id="driveTab" aria-pressed="false">TAPE Drive</button><button id="worm" aria-pressed="false">TAPE Worm</button></nav>
+<p id="error" role="alert" hidden></p>
+<section id="library" hidden>
+<div class="top"><div><div class="label">PRIVATE HISTORY</div><h1>Conversations</h1></div><div id="librarySummary"></div><button hidden id="exportClear">Clear selection</button><button id="exportOpen">Share &amp; export</button></div>
+<form id="libraryFilters" autocomplete="off">
+<input type="search" aria-label="Search all conversations" id="libraryQuery" placeholder="Search conversations and tool output" maxlength="256" spellcheck="false">
+<select id="libraryAgent" aria-label="Filter conversations by agent"></select>
+<select id="libraryProject" aria-label="Filter conversations by project"></select>
+<button>Search</button>
+</form>
+<p id="libraryStatus" role="status"></p>
+<div id="libraryGrid">
+<div id="libraryIndex">
+<div id="libraryRows"></div>
+<div id="libraryPaging"><button id="libraryPrev">Previous</button><button id="libraryNext">Next</button></div>
+</div>
+<article id="libraryView">
+<div id="libraryToolbar"><button id="libraryBack">‹ All</button><strong id="libraryName"></strong><button id="libraryLast">Latest ↓</button></div>
+<div id="libraryThread"></div>
+</article>
+</div>
+</section>
+<section id="teamHome" hidden>
+<div class="top"><div><div class="label">SHARED PROJECT MEMORY</div><h1>TAPE Drive</h1></div><div id="teamSummary"></div></div>
+<section id="subscriptions" aria-label="Live subscriptions">
+<div class="liveHeader"><h2>Live subscriptions</h2><button id="liveRefresh">Refresh</button></div>
+<p>Deck syncs while running. You can also sync while a local coding agent is connected. Only invited devices can connect. New streams start empty. Subscribers can read the stream's entire history, including earlier contributions.</p>
+<div class="liveHeader"><button id="liveCreate">Create stream</button><button id="liveJoin">Subscribe</button><button id="liveContact">My device code</button><button id="liveAgentSync" hidden></button></div>
+<p role="status" id="liveStatus"></p>
+<div id="liveList"></div>
+</section>
+<dialog id="liveDialog" aria-labelledby="liveTitle">
+<div class="liveHeader"><h2 id="liveTitle">Live subscriptions</h2><button id="liveClose">Close</button></div>
+<form id="liveForm" autocomplete="off"></form>
+<p id="liveError" role="alert"></p>
+</dialog>
+<div id="signedReleases"><h2>Signed releases</h2>
+<div class="driveBanner" aria-label="Privacy boundary">
+  <div class="driveStep"><span class="stepNum">01</span><strong>Local private</strong><small>Raw chats &amp; drafts stay on disk</small></div>
+  <div class="driveArrow" aria-hidden="true">──✖──▸</div>
+  <div class="driveStep"><span class="stepNum">02</span><strong>Review &amp; sign</strong><small>Explicit approval · Ed25519 digest</small></div>
+  <div class="driveArrow" aria-hidden="true">──✓──▸</div>
+  <div class="driveStep active"><span class="stepNum">03</span><strong>TAPE Drive</strong><small>Verified team findings only</small></div>
+</div>
+<p class="driveLead">Only reviewed findings belong here. Conversations and private drafts stay on this machine.</p>
+<div id="teamViews"></div></div></section>
+<section id="home">
+<div class="top"><div><div class="label">PERSONAL TIMELINES</div><h1>Agent memory</h1></div><div id="summary"></div></div>
+<p id="machines" hidden></p>
+<section id="savedMemory" hidden><h2>Saved topics and private attempts</h2><div id="memoryList"></div><h2>Recorded checks</h2></section>
+<div id="console">
+<div class="rack"><b>TAPE Recorder</b><span id="range"></span></div>
+<div id="tracks"></div>
+<div class="bottom"><button id="reset">All agents</button><span id="hint">Select a track to filter</span></div>
+</div>
+<div class="tools"><input type="search" autocomplete="off" spellcheck="false" placeholder="Search subjects or agents" aria-label="Search subjects or agents" id="search">
+<select id="scope" aria-label="Scope"></select><select id="status" aria-label="Status"><option value="">All reports</option><option id="review" hidden>Review</option><option>Recorded</option><option>Changed</option><option>Repeated</option><option>Cleared</option><option>Tied</option></select></div>
+<p id="notice" hidden>Private user messages selected by wording. Labels are tentative. Search quotes locally or open a report to verify.</p>
+<div class="caption"><b id="count"></b><span>Values hidden until opened</span></div>
+<div id="rows"></div>
+<button hidden id="more">Load more</button>
+</section>
+<section hidden id="projects">
+<div class="label">TAPE MEASURE</div><h1>Projects</h1>
+<p id="inventory"></p>
+<button id="allMessages" hidden>Search my messages across projects</button>
+<div class="tools"><input id="projectSearch" type="search" placeholder="Find a project" aria-label="Find a project"><select id="host" aria-label="Machine"><option value="">All machines</option></select></div>
+<p>Expand a project to see recent first-parent commits. Reports are separate observations and may come from a different revision.</p>
+<div id="folders"></div></section>
+<section id="overlap" hidden><div class="label">STAGED CHANGES</div><h1>TAPE Worm</h1>
+<p>Check staged files against open pull requests. Only identical file changes at the same path qualify.</p><div id="matches"></div></section>
+<footer>TAPE &nbsp; / &nbsp; <span id="access">Read-only local view</span> <span id="fresh"></span></footer>
+</main>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+<div class="exportLine"><h2 id="exportTitle">Share &amp; export</h2><button id="exportClose">Close</button></div>
+<div id="exportSetup">
+<label>Include<select id="exportScope">
+<option value="current">Open conversation</option>
+<option value="picked">Selected conversations</option>
+<option value="project">Entire project history</option>
+</select></label>
+<select id="exportProject" aria-label="Project to export" hidden></select>
+<p id="exportContext"></p>
+<label><input type="checkbox" id="exportTools"> Include tool calls and results</label>
+<p>Exports complete conversations in the chosen folders on this Mac, regardless of search filters. Excludes repository files, system messages and provider records.</p>
+<button id="exportPrepare">Review copy</button>
+</div>
+<div id="exportReview" hidden>
+<div class="exportLine"><strong id="exportCounts"></strong><button id="exportEdit">Change selection</button></div>
+<div id="exportRows" tabindex="0"></div>
+<div class="exportLine"><button id="exportPrevious">Previous</button><button id="exportNext">Next</button></div>
+<label>File type<select id="exportFormat"><option value="html">Web page · open offline in any browser</option><option value="txt">Plain text · read or edit</option><option value="cart">TAPE archive (.cart) · search with an agent</option></select></label>
+<p id="exportHelp"></p>
+<label><input type="checkbox" id="exportConsent"> I approve sharing this copy.</label>
+<div class="exportLine"><button id="exportDownload" disabled>Download</button><button id="exportSend" hidden>Share…</button></div>
+</div>
+<p id="exportStatus" role="status"></p>
+<small>Common secrets are masked, but private details can remain. Files are unencrypted. Nothing publishes to TAPE Drive.</small>
+</dialog>
+<dialog id="messageBox">
+<button id="messageClose">Close</button>
+<h2>My messages on this Mac</h2>
+<p>Search readable, indexed conversations. Private or long messages and unavailable logs may be missing. This search doesn’t share anything with agents.</p>
+<form id="messageForm" autocomplete="off">
+<label>Search in <select id="messageSource">
+<option value="projects">Indexed projects</option>
+<option value="unassigned">Antigravity · all local transcripts</option>
+</select></label>
+<input type="search" id="messageTerm" maxlength="1200" placeholder="Words to find, or leave blank for recent messages" aria-label="Words to find" spellcheck="false">
+<label>Possible wording <select id="messageCue">
+<option value="">All messages</option>
+<option value="decision">Decision</option><option value="preference">Preference</option>
+<option value="experiment">Experiment</option><option value="failure">Failure</option>
+<option value="correction">Correction</option><option value="feedback">Feedback</option>
+<option value="improvement">Improvement</option><option value="regression">Regression</option>
+<option value="unchanged">Unchanged</option><option value="problem">Problem</option>
+<option value="praise">Praise</option><option value="attachment">Attachment</option>
+</select></label>
+<label>Earlier sessions in this project <select id="messageEarlier">
+<option value="">Off</option>
+<option value="overlap">Shared words · one per session</option>
+<option value="text">Full-text matches</option>
+<option value="recent">Most recent messages</option>
+</select></label>
+<label>Through (UTC) <input id="messageThrough" type="date"></label>
+<button>Search this Mac</button>
+</form>
+<p>Wording filters also search up to three earlier messages from you within 15 minutes. Check the conversation before drawing conclusions.</p>
+<p id="messageStats" role="status"></p><div id="messageHits"></div>
+<button hidden id="messagePrev">Previous</button> <button hidden id="messageNext">Next</button>
+</dialog>
+<dialog id="detail"><button id="close" aria-label="Close">×</button><div class="label" id="origin">PRIVATE OBSERVATION</div><h2 id="name"></h2><div id="values"></div><pre id="source"></pre><div class="steps"><button id="previous">← Older report</button><button id="next">Newer report →</button></div>
+<section hidden id="pinPanel">
+<h3>Private agent memory</h3>
+<p>Agents and peers connected to this scope can read saved quotes. Saving adds a permanent record.</p>
+<label>Remember as <select id="kind"><option value="preference">Preference</option><option value="decision">Decision</option><option value="trial">Experiment</option></select></label>
+<input id="topic" aria-label="Topic" autocomplete="off" placeholder="Topic, e.g. display refresh" maxlength="42">
+<label><input type="checkbox" id="clearPin"> Withdraw the previous answer instead</label>
+<p id="pinStatus" role="status"></p>
+<button id="pin">Preview</button>
+</section></dialog>
+<dialog id="recallBox" aria-labelledby="recallName">
+<button id="recallClose" aria-label="Close memory preview">×</button>
+<div class="label">AGENT MEMORY · LOCAL ONLY</div><h2 id="recallName"></h2>
+<p>See what the prompt hook would add to a fresh conversation here. No model runs. Deck does not save this question.</p>
+<form id="recallForm" autocomplete="off">
+<label for="recallQuestion">Question</label>
+<textarea id="recallQuestion" rows="3" maxlength="1200" required spellcheck="false" placeholder="What changed since the last experiment?"></textarea>
+<label><input type="checkbox" id="recallSearch"> Search approved topics and show the project experiment catalog</label>
+<button id="recallSubmit">Preview recall</button>
+</form>
+<p id="recallStatus" role="status"></p>
+<div id="recallResults"></div>
+<button id="findPrivate" hidden>Search my original messages locally</button>
+</dialog>
+<dialog id="cameraBox" aria-labelledby="cameraName">
+<button id="cameraClose" aria-label="Close recordings">×</button>
+<div class="label">TAPE RECORDER · LOCAL ONLY</div><h2 id="cameraName"></h2>
+<p>Times show when TAPE observed a file. Serial mentions and hash matches alone cannot establish which device or build ran.</p>
+<label><input type="checkbox" id="cameraHistory"> Include older versions and unavailable recordings</label>
+<p id="cameraStats" role="status"></p><div id="cameraRows"></div>
+<button hidden id="cameraMore">Load more</button>
+</dialog>
+<dialog id="historyBox" aria-labelledby="historyName">
+<button id="historyClose" aria-label="Close history">×</button>
+<div class="label">TAPE MEASURE · LOCAL ONLY</div><h2 id="historyName"></h2>
+<p id="coverage"></p>
+<details id="approvedPanel"><summary>Approved agent topics</summary><div id="approvedTopics"></div></details>
+<p>Search local Codex, Claude and OpenCode conversations. Quotes may contain private information. Assistant replies are unverified.</p>
+<label><input type="checkbox" id="prioritizeFeedback"> Find feedback and experiments · Prioritize messages with images and outcome wording</label>
+<label id="recordingOption" hidden><input type="checkbox" id="recordingOnly"> Only the first message after a watched recording appears in tool output · Search by filename or words</label>
+<label><input type="checkbox" id="visualOnly"> Only user messages within five minutes after tool images</label>
+<label><input type="checkbox" id="citedOnly"> Only messages cited by reviewed experiments</label>
+<label><input type="checkbox" id="reviewOnly"> Only possible feedback, decisions and other review cues</label>
+<label><input type="checkbox" id="includeReplies" checked> Include final replies and adjacent messages</label>
+<label><input type="checkbox" id="replyExcerpts"> Show filtered excerpts and citations from final replies. Excerpts may omit corrections or contain private information.</label>
+<label>Feedback wording <select id="outcomeFilter" aria-label="Feedback wording">
+<option value="">All messages</option><option value="improvement">Improvement</option>
+<option value="regression">Regression</option><option value="unchanged">No change</option>
+<option value="praise">Praise</option><option value="problem">Problem</option>
+<option value="correction">Correction or denial</option></select></label>
+<label>Search mode <select id="historyRanking">
+<option value="literal">Phrase or source label</option>
+<option value="linked">Cited messages first, then related words</option>
+<option value="turn">My messages by relevance</option>
+<option value="cues">Feedback and decisions in context</option>
+<option value="after_labels">My messages after project labels appeared together</option>
+<option value="after_folder">My messages after an experiment folder was mentioned</option>
+<option value="before_listing">My messages before a short Git history listing</option>
+<option value="before_commit">My messages before a reported commit</option>
+<option value="pair">My messages with a later match</option>
+</select></label>
+<label id="precedingSearchLabel" hidden><input type="checkbox" id="precedingSearch"> Also search the preceding full agent reply within 15 minutes. Useful for reactions like “that made it worse.”</label>
+<label id="replySearchLabel" hidden><input type="checkbox" id="replySearch"> Also search the next full agent reply within 15 minutes. Agent words are search clues only.</label>
+<p id="rankNotice" hidden></p>
+<label>Through <input type="text" id="historyThrough" placeholder="YYYY-MM-DD or ISO timestamp" maxlength="40" autocomplete="off" spellcheck="false" size="26"></label>
+<p id="historyTimeNote" hidden>Source messages only. Dates include the full UTC day. Timestamps require a time zone. Clear the cutoff to check current citations, recordings and sharing options.</p>
+<form id="historyForm"><input type="search" id="historyTerm" placeholder="Phrase, device, finding or SDK hash" aria-label="Search conversation" autocomplete="off" spellcheck="false" maxlength="128"><button>Search</button></form>
+<p id="historyStats" role="status"></p><div id="historyHits"></div>
+<button hidden id="historyMore">Load more</button>
+</dialog>
+</body></html>

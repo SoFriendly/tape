@@ -1,0 +1,17 @@
+{
+  "writers": 4,
+  "findings_per_writer": 17,
+  "publisher_count": 68,
+  "converged_profiles": 6,
+  "first_pass_ms": 90.78,
+  "first_pass_rounds": [
+    8,
+    9,
+    8,
+    8
+  ],
+  "late_reader_frames": 68,
+  "late_reader_rounds": 9,
+  "late_reader_ms": 39.85,
+  "duplicate_frames_on_idle_poll": 0
+}

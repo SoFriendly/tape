@@ -1,0 +1,63 @@
+{
+  "file": {
+    "proposals": 718,
+    "whole_file": 17,
+    "routed": 271,
+    "confirmed": 714,
+    "repeats": 2,
+    "caught": 2,
+    "missed": 0,
+    "wrong": 190,
+    "wrong_on_repeat": 0,
+    "negative": 716,
+    "cross_session_repeats": 0
+  },
+  "fingerprint": {
+    "proposals": 718,
+    "whole_file": 17,
+    "routed": 271,
+    "confirmed": 714,
+    "repeats": 2,
+    "caught": 2,
+    "missed": 0,
+    "wrong": 1,
+    "wrong_on_repeat": 0,
+    "negative": 716,
+    "cross_session_repeats": 0
+  },
+  "existing_registry_only": {
+    "file": {
+      "proposals": 718,
+      "whole_file": 17,
+      "routed": 273,
+      "confirmed": 714,
+      "repeats": 2,
+      "caught": 2,
+      "missed": 0,
+      "wrong": 190,
+      "wrong_on_repeat": 0,
+      "negative": 716,
+      "cross_session_repeats": 0
+    },
+    "fingerprint": {
+      "proposals": 718,
+      "whole_file": 17,
+      "routed": 273,
+      "confirmed": 714,
+      "repeats": 2,
+      "caught": 2,
+      "missed": 0,
+      "wrong": 1,
+      "wrong_on_repeat": 0,
+      "negative": 716,
+      "cross_session_repeats": 0
+    }
+  },
+  "already_registered": 699,
+  "scan": {
+    "claude_logs": 212,
+    "claude_calls": 14265,
+    "codex_logs": 90,
+    "codex_calls": 5320
+  }
+}

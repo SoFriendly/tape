@@ -1,0 +1,97 @@
+{
+  "initial": {
+    "public_discovery": true,
+    "phase": "claim",
+    "operation": "endpoint.connect",
+    "error": "IrohError",
+    "connected": false
+  },
+  "reused_endpoint": {
+    "claim_ms": 855.92,
+    "claim_attempts": 1,
+    "claim_including_retries_ms": 855.93,
+    "approval_read_ms": 49.12,
+    "exchange_ms": 54.24,
+    "frames": 2,
+    "pending_before_approval": true,
+    "refused_after_revoke": true,
+    "public_discovery": true,
+    "selected_on_connect": [
+      "relay",
+      "ip",
+      "ip",
+      "ip"
+    ]
+  },
+  "fresh_endpoint_trials": [
+    {
+      "total_dials": 4,
+      "fresh_endpoints": true,
+      "claim_ms": 607.07,
+      "claim_attempts": 1,
+      "approval_read_ms": 338.71,
+      "exchange_ms": 357.22,
+      "frames": 2,
+      "pending_before_approval": true,
+      "refused_after_revoke": true,
+      "public_discovery": true,
+      "selected_on_connect": [
+        "relay",
+        "relay",
+        "relay",
+        "relay"
+      ]
+    },
+    {
+      "total_dials": 4,
+      "fresh_endpoints": true,
+      "claim_ms": 990.71,
+      "claim_attempts": 1,
+      "approval_read_ms": 765.46,
+      "exchange_ms": 827.36,
+      "frames": 2,
+      "pending_before_approval": true,
+      "refused_after_revoke": true,
+      "public_discovery": true,
+      "selected_on_connect": [
+        "relay",
+        "relay",
+        "relay",
+        "ip"
+      ]
+    },
+    {
+      "total_dials": 4,
+      "fresh_endpoints": true,
+      "claim_ms": 619.75,
+      "claim_attempts": 1,
+      "approval_read_ms": 359.39,
+      "exchange_ms": 336.79,
+      "frames": 2,
+      "pending_before_approval": true,
+      "refused_after_revoke": true,
+      "public_discovery": true,
+      "selected_on_connect": [
+        "relay",
+        "relay",
+        "relay",
+        "ip"
+      ]
+    }
+  ],
+  "private_control": {
+    "claim_ms": 52.48,
+    "approval_read_ms": 22.53,
+    "exchange_ms": 37.23,
+    "frames": 2,
+    "pending_before_approval": true,
+    "refused_after_revoke": true,
+    "public_discovery": false,
+    "selected_on_connect": [
+      "ip",
+      "ip",
+      "ip",
+      "ip"
+    ]
+  }
+}

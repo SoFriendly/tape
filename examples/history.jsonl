@@ -1,0 +1,5 @@
+{"state":{"owner":"Nina","deployment":"manual","region":"east"},"events":[{"milestone":"kickoff","reason":"pilot"}]}
+{"state":{"owner":"Sam","deployment":"manual","region":"east"},"events":[{"milestone":"handoff","reason":"coverage"}]}
+{"state":{"owner":"Sam","deployment":"automatic","region":"east"},"events":[{"milestone":"release","reason":"latency"}]}
+{"state":{"owner":"Lin","deployment":"automatic","region":"west"},"events":[{"milestone":"handoff","reason":"timezone"}]}
+{"state":{"owner":"Lin","deployment":"manual","region":"west"},"events":[{"milestone":"rollback","reason":"failed health check"}]}

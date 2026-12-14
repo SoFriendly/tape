@@ -1,0 +1,39 @@
+{
+  "arrival_seconds": 14.901,
+  "hook_results": {
+    "apply_patch": [
+      {
+        "candidate": 6,
+        "warned": false,
+        "elapsed_ms": 151.87
+      },
+      {
+        "candidate": 8,
+        "warned": true,
+        "elapsed_ms": 122.08
+      },
+      {
+        "candidate": 8,
+        "warned": false,
+        "elapsed_ms": 123.85
+      }
+    ],
+    "Edit": [
+      {
+        "candidate": 6,
+        "warned": false,
+        "elapsed_ms": 132.03
+      },
+      {
+        "candidate": 8,
+        "warned": true,
+        "elapsed_ms": 126.37
+      },
+      {
+        "candidate": 8,
+        "warned": false,
+        "elapsed_ms": 122.27
+      }
+    ]
+  }
+}

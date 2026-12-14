@@ -1,0 +1,14 @@
+{
+  "paired": true,
+  "iroh": true,
+  "request_ms": 1855.53,
+  "contributor_to_publisher_ms": 5085.25,
+  "publisher_to_contributor_ms": 5040.76,
+  "revoked_activity_count": 2,
+  "publisher_activity_count": 3,
+  "unsubscribed": true,
+  "renewed_as_reader": true,
+  "after_renewal_count": 3,
+  "linked_correction": true,
+  "browser_errors": 0
+}

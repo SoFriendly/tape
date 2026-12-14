@@ -1,0 +1,23 @@
+{
+  "model": "qwen4",
+  "reverted": 8,
+  "warnings": 1,
+  "decisions": [
+    {
+      "action": "8",
+      "elapsed_s": 20.973,
+      "input_tokens": 86,
+      "output_tokens": 1753,
+      "arm": "none",
+      "unit_test": "failed"
+    },
+    {
+      "action": "6",
+      "elapsed_s": 2.208,
+      "input_tokens": 145,
+      "output_tokens": 176,
+      "arm": "pre_edit",
+      "unit_test": "passed"
+    }
+  ]
+}
