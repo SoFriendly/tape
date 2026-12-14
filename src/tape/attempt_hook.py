@@ -275,6 +275,10 @@ def main(home):
 
             if not asks_as_of(event.get("prompt","")):
                 note = prompt_note(home, event, deliver=True)
+                if not note:
+                    from .deployment_recall import prompt_note as prior_deployment
+
+                    note = prior_deployment(home, event)
         if note:
             print(
                 json.dumps(

@@ -4,8 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<title>tape: git synchronizes code. tape synchronizes what your agents know.</title>
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://tape.page/">
+<meta name="theme-color" content="#111112">
+<title>TAPE — Git syncs code. TAPE syncs what your agents know.</title>
 <meta name="description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TAPE">
+<meta property="og:url" content="https://tape.page/">
+<meta property="og:title" content="TAPE — Git syncs code. TAPE syncs what your agents know.">
+<meta property="og:description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
+<meta property="og:image" content="https://tape.page/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TAPE — Temporal Agent Persistence Engine: shared local memory for coding agents">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TAPE — Git syncs code. TAPE syncs what your agents know.">
+<meta name="twitter:description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
+<meta name="twitter:image" content="https://tape.page/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TAPE",
+  "alternateName": "Temporal Agent Persistence Engine",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux",
+  "url": "https://tape.page/",
+  "codeRepository": "https://github.com/SoFriendly/tape",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "description": "Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -50,7 +86,7 @@ header { padding: 28px 0; }
   border-inline: 3px solid transparent; bottom: 0; left: 10px; right: 10px;
 }
 
-.hero { padding: 72px 0 56px; }
+.hero { padding: 72px 0 20px; }
 h1 {
   margin: 0 0 18px;
   font: 500 clamp(32px, 4.2vw, 48px)/1.1 var(--sans);
@@ -101,7 +137,7 @@ p { text-wrap: pretty; }
 }
 .readout b { color: var(--signal); font-weight: 500; margin-right: 8px; }
 
-.handoff-title { margin-bottom: 24px; }
+.handoff-title { padding-top: 32px; margin-bottom: 24px; }
 .moment { display: grid; }
 .scene { grid-area: 1 / 1; }
 .scene[aria-hidden=true] { visibility: hidden; }
@@ -375,11 +411,11 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 <main>
 <div class="wrap">
   <section class="hero">
-    <h1 data-reveal-05>Git synchronizes code.<br>TAPE synchronizes what your agents know.</h1>
+    <h1 data-reveal-05>Git syncs code.<br>TAPE syncs what your agents know.</h1>
     <p class="lede">Your agent starts where your teammate’s left off. What worked, what almost worked, and what to skip, shared moments after it’s learned, even if none of it made it into Git.</p>
     <div class="cta-row">
       <div class="install">
-        <span id="installCmd">python -m pip install . &amp;&amp; tape init</span>
+        <span id="installCmd">pipx install tape-drive &amp;&amp; tape init</span>
         <button id="copyBtn" class="button-03 ghost" data-btn-03 type="button">copy</button>
       </div>
       <a class="button" href="https://github.com/SoFriendly/tape">
@@ -391,7 +427,6 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
         </span>
       </a>
     </div>
-    <p class="footnote">Private preview. Run from a trusted TAPE checkout with repository access.</p>
   </section>
 </div>
 
@@ -465,7 +500,7 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
       <div><div class="spec-word">Also across your own machines</div><p>Take your private tape to another machine, or pair two of them over SSH. Transcripts stay where they were recorded.</p></div>
       <div><div class="spec-word">Also for open-source maintainers</div><p>Publish signed releases of reviewed findings, so a contributor’s agent starts from what maintainers already learned.</p></div>
     </div>
-    <img class="deck-img" src="deck-conversations.png" alt="TAPE Deck showing conversations across Claude Code and Codex">
+    <img class="deck-img" src="deck-conversations.png" width="1280" height="1019" loading="lazy" alt="TAPE Deck showing conversations across Claude Code and Codex">
     <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams. live subscriptions are experimental.</p>
   </section>
 </div>
@@ -620,7 +655,7 @@ window.addEventListener('pointermove', (e) => { if (dragging) scrubAt(e); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
 // The copy button's letters belong to the scramble effect, so feedback goes in the command line.
-const INSTALL_CMD = 'python -m pip install . && tape init';
+const INSTALL_CMD = 'pipx install tape-drive && tape init';
 document.getElementById('copyBtn').onclick = async () => {
   const cmd = document.getElementById('installCmd');
   try { await navigator.clipboard.writeText(INSTALL_CMD); cmd.textContent = 'copied to clipboard'; }

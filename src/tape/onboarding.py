@@ -456,6 +456,10 @@ def open_deck(args, parser):
     from .machines import views
 
     options = ["--no-browser"] if args.no_browser else []
+    if getattr(args, "cart", None):
+        if args.demo:
+            parser.error("Open a conversation copy outside demo mode")
+        options.extend(["--open-cart", str(Path(args.cart).absolute())])
     if args.demo:
         return dashboard(argv=["--demo", *options])
     home = Path.home().resolve() / ".local/share/tape-local"

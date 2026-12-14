@@ -29,6 +29,25 @@
 </section>
 <section id="teamHome" hidden>
 <div class="top"><div><div class="label">SHARED PROJECT MEMORY</div><h1>TAPE Drive</h1></div><div id="teamSummary"></div></div>
+<section id="sharedCopies" hidden aria-label="Shared conversations">
+<div class="liveHeader"><h2>Shared conversations</h2><button id="chooseCart">Open .cart</button></div>
+<input type="file" id="cartFile" accept=".cart" hidden>
+<p id="cartStatus" role="status"></p>
+<div id="cartList"></div>
+</section>
+<dialog id="cartDialog" aria-labelledby="cartTitle">
+<form id="cartForm">
+<div class="liveHeader"><h2 id="cartTitle">Add to my TAPE</h2><button type="button" id="cartClose">Cancel</button></div>
+<label id="cartPartLabel">Shared project<select id="cartPart"></select></label>
+<p id="cartCounts"></p>
+<label>Contributor<input id="cartName" required maxlength="48" placeholder="Name you recognize" autocomplete="off"></label>
+<small>Confirm the sender yourself. This name is a local label, not proof of identity.</small>
+<label>Your project<select required id="cartScope"></select></label>
+<p>Connected coding agents can read this copy and send excerpts to their model providers. It stays separate from your own conversations and sharing streams.</p>
+<p id="cartError" role="alert"></p>
+<button type="submit" id="cartAdd">Add to my TAPE</button>
+</form>
+</dialog>
 <section id="subscriptions" aria-label="Live subscriptions">
 <div class="liveHeader"><h2>Live subscriptions</h2><button id="liveRefresh" aria-label="Refresh subscriptions" title="Refresh subscriptions">
 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
@@ -90,6 +109,8 @@
 </select></label>
 <select id="exportProject" aria-label="Project to export" hidden></select>
 <p id="exportContext"></p>
+<label>Shared by (optional)<input id="exportSender" maxlength="48" placeholder="Your name" autocomplete="off"></label>
+<label id="experimentOption" hidden><input type="checkbox" id="exportExperiments"> Include project experiment summaries, filenames, conditions and reported outcomes</label>
 <label><input type="checkbox" id="exportTools"> Include tool calls and results</label>
 <p>Exports complete conversations in the chosen folders on this Mac, regardless of search filters. Excludes repository files, system messages and provider records.</p>
 <button id="exportPrepare">Review copy</button>

@@ -270,3 +270,13 @@ footer{padding-bottom:12px}
 #liveError{color:#ff9e80}
 #liveList code{flex:1;min-width:12ch}
 #liveList .driveCard{margin-bottom:16px}
+
+/* Shared conversation copies */
+#sharedCopies{padding-top:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+#cartStatus,#cartDialog small,.cartRow small{display:block;color:var(--sub);font-size:14px}
+#cartForm label:not([hidden]){display:block;margin-top:16px}
+#cartForm input,#cartForm select,#exportDialog #exportSender{display:block;width:100%;height:auto;margin:6px 0 12px}
+#cartAdd,#chooseCart{background:var(--ink);color:var(--dark);font-weight:500}
+#cartError{color:#ff9e80}
+.cartRow{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px;overflow-wrap:anywhere}
+.cartRow button{flex:none}

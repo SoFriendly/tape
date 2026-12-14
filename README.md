@@ -122,6 +122,8 @@ what failed. Explaining why takes additional evidence.
 - **Direct sharing.** [Share & export](docs/DECK.md#share-conversations) creates a
   masked, unencrypted copy of selected conversations or one project's history.
   Review it before sending. Choose offline HTML, text or a searchable `.cart`.
+  Recipients can [add the copy to a project](docs/DECK.md#add-a-shared-conversation-to-your-project)
+  so their coding agents can cite past attempts and recorded outcomes.
 - **Live subscriptions (experimental).** [TAPE Drive](docs/SUBSCRIPTIONS.md)
   connects invited devices. Curated mode shares approved findings. Automatic
   adds project signals. Conversations also shares new masked chats and tool

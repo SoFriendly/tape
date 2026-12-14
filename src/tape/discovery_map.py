@@ -10,7 +10,9 @@ from .peer import digest
 from .source_time import dated_question, exclusive_before, through
 
 
-def find(home, query="", scope="", as_of="", offset=0, limit=10):
+def find(
+    home, query="", scope="", as_of="", offset=0, limit=10, *, include_carts=False
+):
     if (
         not isinstance(query, str)
         or len(query) > 1200
@@ -37,6 +39,29 @@ def find(home, query="", scope="", as_of="", offset=0, limit=10):
     leads = []
     missing = set()
     errors = (OSError, ValueError, TypeError, KeyError, sqlite3.Error)
+    if (
+        include_carts
+        and (home / "shared-carts").is_dir()
+        and (not scope or scope in projects)
+    ):
+        from .shared_carts import inventory
+
+        try:
+            for copy in inventory(home, scope):
+                if query and copy["contributor"].casefold() not in query.casefold():
+                    continue
+                args = {"scope": copy["scope"], "cart": copy["cart"]}
+                if as_of:
+                    args["as_of"] = as_of
+                leads.append(
+                    {
+                        "tool": "shared_history",
+                        "arguments": args,
+                        "contributor_label": copy["contributor"],
+                    }
+                )
+        except errors:
+            missing.add("shared_history")
     for name in sorted(scopes & projects.keys()):
         path = home / "approved" / (digest([name, projects[name]]) + ".cart")
         if name not in remote.get("shared", {}) and not path.exists():

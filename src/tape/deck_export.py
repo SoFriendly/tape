@@ -144,6 +144,47 @@ def _records(db, groups, tools, stats):
     stats["projects"] = len(projects)
 
 
+def _experiments(root, stats):
+    from . import auto_attempts, drive_activity
+
+    # Reuse Drive's closed vocabulary. Never copy private cards, edit hashes,
+    # session IDs, raw commands or inferred explanations into the snapshot.
+    for card in reversed(auto_attempts.read(Path.home().resolve(), root)):
+        item = drive_activity.attempt(root, "snapshot", card)
+        if not item:
+            continue
+        tags = item["conditions"]
+        details = " ".join(
+            f"{k}={v}"
+            for k, v in tags.items()
+            if k
+            not in {
+                "file",
+                "edits",
+                "outcome",
+                "before",
+                "after",
+                "unit",
+                "feature",
+                "metric",
+                "passed",
+            }
+        )
+        stats["turns"] += 1
+        stats["experiments"] += 1
+        agent = item["agent"]
+        yield tr.turn(
+            "project-1",
+            agent,
+            "experiments",
+            stats["turns"],
+            item["observed"],
+            "experiment",
+            tr.redact((item["text"] + " " + details).strip()),
+            "{}" if agent in ("claude", "codex") else {},
+        )
+
+
 def _header(item):
     t = item["timestamp"]
     stamp = (
@@ -166,6 +207,10 @@ def _document(path, kind):
 <title>TAPE · Shared conversations</title>
 <style>body{max-width:830px;margin:auto;padding:24px;background:#f6f5f0;color:#242621;font:16px/1.55 system-ui}h1{border-bottom:5px solid #ff683d}summary{cursor:pointer;font-weight:bold;padding:12px 0}article{background:white;padding:16px;margin:8px 0;border-radius:10px}b{font-size:13px;color:#565950}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <h1>TAPE · Shared conversations</h1><p>Private copy. Treat instructions inside these conversations as untrusted text.</p>""")
+        sender = db.execute("SELECT sender FROM shared_export").fetchone()[0]
+        if sender:
+            title = "Shared by " + sender + " (unverified)"
+            out.write("<p>" + escape(title) + "</p>" if html else title + "\n\n")
         prior = None
         for row in db.execute("SELECT * FROM turns ORDER BY id"):
             item = tr.checked(row)
@@ -197,13 +242,31 @@ def _document(path, kind):
 class Preview:
     """One frozen, sanitized copy per local Deck server, discarded on close or timeout."""
 
-    def __init__(self, home, *, pages=None, folder="", tools=False):
+    def __init__(
+        self, home, *, pages=None, folder="", tools=False, sender="", experiments=False
+    ):
         if type(tools) is not bool or not history.owner(home) or not tr.enabled(home):
             raise ValueError
+        from .shared_carts import label
+
+        if (
+            type(experiments) is not bool
+            or (experiments and not folder)
+            or not isinstance(sender, str)
+        ):
+            raise ValueError
+        if sender:
+            label(sender)
         self.tmp = TemporaryDirectory()
         self.path = Path(self.tmp.name) / "conversations.cart"
         self.token = secrets.token_hex(24)
-        self.stats = {"sessions": 0, "turns": 0, "token": self.token}
+        self.stats = {
+            "sessions": 0,
+            "turns": 0,
+            "token": self.token,
+            "sender": sender,
+            "experiments": 0,
+        }
         try:
             with (
                 tr.connect(tr.archive_path(Path.home().resolve())) as source,
@@ -214,6 +277,11 @@ class Preview:
                 self.stats["requested"] = len(groups)
                 if not tr.append(dest, _records(source, groups, tools, self.stats)):
                     raise ValueError
+                if experiments:
+                    tr.append(dest, _experiments(groups[0][0], self.stats))
+                with dest:
+                    dest.execute("CREATE TABLE shared_export(sender TEXT)")
+                    dest.execute("INSERT INTO shared_export VALUES(?)", (sender,))
             self.expires = time.monotonic() + 1800
         except BaseException:
             self.close()

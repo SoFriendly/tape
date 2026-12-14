@@ -393,6 +393,7 @@ def main():
     )
     backup.add_argument("destination", type=Path)
     deck = commands.add_parser("deck", help="Review local memories from tape init")
+    deck.add_argument("cart", nargs="?", help="Open a received conversation .cart for local review")
     deck.add_argument("--no-browser", action="store_true")
     deck.add_argument(
         "--demo",

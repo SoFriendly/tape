@@ -229,6 +229,16 @@ the edit caused the improvement, a branch was abandoned or a fix merged.
 Use a reviewed finding for the intended next step. Positive cards never
 trigger local reversal warnings.
 
+With full history enabled, a direct website deployment request can surface
+a previous Wrangler command through the prompt hook. TAPE checks recent
+local tool calls and deployment receipts in the same registered workspace
+against the current worker name, assets folder and custom domain. It supports
+JSON syntax in Wrangler JSON and JSONC files in that folder or a registered
+immediate child. It searches up to 90 days of history and skips ambiguous
+matches. Commands and receipts are paired by proximity in a session.
+The note includes source turns and can reach the agent's provider.
+It never runs a deployment or grants permission to do so.
+
 Setup installs prompt, edit and stop hooks for Codex and Claude Code.
 For a structured edit, the hook checks private fingerprints of the proposed
 change against earlier edits in the same file. It can recognize a repeated

@@ -245,7 +245,12 @@ async function refresh(){
    $('mode').textContent=data.team?'TEAM':'PERSONAL';
    $('driveTab').hidden=false;$('signedReleases').hidden=!data.team;
    $('conversations').hidden=!data.full_history;
-   if(data.full_history&&!libraryStarted){
+   if(data.incoming&&!libraryStarted){
+    libraryStarted=true;privateTab(true);
+    const scopes=await loadCarts();
+    if(scopes?.length)reviewCart(data.incoming,scopes);
+    await liveOverview()
+   }else if(data.full_history&&!libraryStarted){
     libraryStarted=true;
     await showLibrary(false);
    }
@@ -437,6 +442,7 @@ $('conversations').onclick=()=>showLibrary(false);
 $('driveTab').onclick=()=>showTeam();
 async function showTeam(){
  privateTab(true);
+ loadCarts();
  await liveOverview();
  if($('signedReleases').hidden)return;
  const box=$('teamViews');
@@ -1383,6 +1389,8 @@ function discardExport(){
 function selectionInfo(){
  const scope=$('exportScope').value,project=scope==='project';
  $('exportProject').hidden=!project;
+ $('experimentOption').hidden=!project;
+ if(!project)$('exportExperiments').checked=false;
  const selected=scope==='picked'?[...picked.values()]:currentHit?[currentHit]:[];
  $('exportContext').textContent=project?'Every recorded chat in this folder across all agents.':
  selected.map(x=>x.project.name+' · '+providerName(x.agent)+' · '+(x.title||libraryDate(x.time)).slice(0,72)).join('\n');
@@ -1400,7 +1408,7 @@ $('exportOpen').onclick=()=>{
  s.options[1].textContent='Selected conversations ('+picked.size+')';
  s.value=picked.size?'picked':currentHit?'current':'project';
  $('exportProject').value=$('libraryProject').value||currentHit?.project.id||'';
- $('exportTools').checked=false;selectionInfo();exportDialog.showModal()
+ $('exportTools').checked=false;$('exportSender').value='';$('exportExperiments').checked=false;selectionInfo();exportDialog.showModal()
 };
 $('exportScope').onchange=$('exportProject').onchange=selectionInfo;
 $('exportClose').onclick=()=>exportDialog.close();
@@ -1419,6 +1427,8 @@ async function reviewCopy(req,history){
   preview=result;reviewHistory=history;
   $('exportSetup').hidden=true;$('exportReview').hidden=false;
   $('exportCounts').textContent=[count(result.projects,'project'),count(result.sessions,'conversation'),count(result.turns,'turn')].join(' · ')+
+   (result.sender?' · Shared by '+result.sender:'')+
+   (result.experiments?' · '+count(result.experiments,'experiment'):'')+
    (result.sessions<result.requested?' · '+(result.requested-result.sessions)+' empty chats omitted':'');
   const rows=$('exportRows');rows.replaceChildren();
   for(const row of result.rows)rows.append(node('strong',row.label),node('pre',row.text));
@@ -1433,12 +1443,12 @@ $('exportPrepare').onclick=()=>{
  const scope=$('exportScope').value;
  const selection=scope==='project'?{folder:$('exportProject').value}:
   {pages:scope==='current'?[currentHit.page]:[...picked.values()].map(x=>x.page)};
- reviewCopy({action:'prepare',...selection,tools:$('exportTools').checked},[{}])
+ reviewCopy({action:'prepare',...selection,tools:$('exportTools').checked,sender:$('exportSender').value.trim(),experiments:scope==='project'&&$('exportExperiments').checked},[{}])
 };
 $('exportNext').onclick=()=>reviewCopy({action:'review',token:preview.token,...preview.more},[...reviewHistory,preview.more]);
 $('exportPrevious').onclick=()=>reviewCopy({action:'review',token:preview.token,...reviewHistory.at(-2)},reviewHistory.slice(0,-1));
 function formatHelp(){
- $('exportHelp').textContent=$('exportFormat').value==='cart'?'The recipient needs TAPE. Projects are named project-1, project-2 and so on.':'Download to send a file, or use Share if your browser supports it.'
+ $('exportHelp').textContent=$('exportFormat').value==='cart'?'The recipient can use TAPE Drive → Open .cart. Project names are replaced with project-1, project-2 and so on.':'Download to send a file, or use Share if your browser supports it.'
 }
 $('exportConsent').onchange=$('exportFormat').onchange=async()=>{
  formatHelp();exportFile=null;$('exportSend').hidden=true;$('exportDownload').disabled=true;
@@ -1737,3 +1747,80 @@ function liveImport(row){
   return true
  })
 }
+
+// Received copies live outside the owner's transcript library and outgoing streams.
+const cartPost = request => fetchData('/shared-carts',{method:'POST',body:JSON.stringify(request)});
+let incomingCart = null;
+async function loadCarts(message=''){
+ try{
+  const data=await cartPost({action:'list'});
+  $('sharedCopies').hidden=false;
+  $('cartStatus').textContent=message||(!data.scopes.length?'Run tape init in a project to add a copy.':'Open a conversation copy from someone you trust. For an encrypted stream, use Import .cart on its subscription.');
+  $('chooseCart').disabled=!data.scopes.length;
+  const list=$('cartList');
+  list.replaceChildren();
+  for(const copy of data.carts){
+   const row=node('div','','cartRow');
+   const title=node('div','');
+   title.append(node('strong',copy.contributor+' · '+copy.scope),
+     node('small',count(copy.turns,'record')+' · '+count(copy.experiments,'experiment')+' · '+copy.cart.slice(0,10)));
+   const remove=node('button','Remove');
+   remove.onclick=async()=>{
+    if(!confirm('Remove this copy from local agent access? The original file and any excerpts agents already read will remain.'))return;
+    try{
+     await cartPost({action:'remove',scope:copy.scope,cart:copy.cart,confirmed:true});
+     await loadCarts('Copy removed.')
+    }catch{$('cartStatus').textContent='Could not remove this copy. Refresh and try again.'}
+   };
+   row.append(title,remove);list.append(row)
+  }
+  return data.scopes
+ }catch{$('cartStatus').textContent='Shared copies unavailable.'}
+}
+$('chooseCart').onclick=()=>{$('cartFile').value='';$('cartFile').click()};
+$('cartPart').onchange=()=>{
+ const part=incomingCart.projects[$('cartPart').value];
+ $('cartCounts').textContent=[count(part.turns,'record'),count(part.experiments,'experiment'),count(part.tools,'tool record')].join(' · ')
+};
+$('cartFile').onchange=async()=>{
+ const file=$('cartFile').files[0];
+ if(!file)return;
+ const scopes=await loadCarts('Checking the conversation copy…');
+ if(!scopes?.length)return;
+ $('chooseCart').disabled=true;
+ try{
+  if(!file.size||file.size>128*1024*1024)throw Error();
+  const response=await fetch('/shared-carts',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/octet-stream'},body:file});
+  if(!response.ok)throw Error();
+  reviewCart(await response.json(),scopes)
+ }catch{$('cartStatus').textContent='Choose a Deck conversation export up to 128 MiB. Private backups and encrypted stream files cannot be added here.'}
+ finally{$('chooseCart').disabled=false}
+};
+function reviewCart(copy,scopes){
+  incomingCart=copy;
+  const projects=Object.keys(incomingCart.projects);
+  $('cartPart').replaceChildren(...projects.map(k=>new Option(k,k)));
+  $('cartPartLabel').hidden=projects.length===1;
+  $('cartPart').onchange();
+  $('cartName').value=incomingCart.sender;
+  $('cartScope').replaceChildren(new Option('Choose a project',''),...scopes.map(k=>new Option(k,k)));
+  if(scopes.length===1)$('cartScope').value=scopes[0];
+  $('cartError').textContent='';$('cartStatus').textContent='';
+  $('cartDialog').showModal()
+}
+$('cartClose').onclick=()=>$('cartDialog').close();
+$('cartDialog').onclose=()=>{
+ if(incomingCart)cartPost({action:'cancel',token:incomingCart.token}).catch(()=>{});
+ incomingCart=null;$('cartName').value=''
+};
+$('cartForm').onsubmit=async event=>{
+ event.preventDefault();
+ const contributor=$('cartName').value.trim(),scope=$('cartScope').value;
+ $('cartAdd').disabled=true;
+ try{
+  await cartPost({action:'add',token:incomingCart.token,contributor,scope,project:$('cartPart').value,confirmed:true});
+  incomingCart=null;$('cartDialog').close();
+  await loadCarts('Added to '+scope+'. Ask your agent “What did '+contributor+' try, what failed, and why? Cite the shared history.”')
+ }catch{$('cartError').textContent='Check the name and project or reopen the copy. If already added, remove the old copy before changing its label.'}
+ finally{$('cartAdd').disabled=false}
+};

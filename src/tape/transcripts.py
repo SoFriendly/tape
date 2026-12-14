@@ -763,6 +763,7 @@ def source(item, scopes, checksum):
             "system",
             "developer",
             "reasoning",
+            "experiment",
             "note",
         )
         else "other",

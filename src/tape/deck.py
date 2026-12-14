@@ -255,6 +255,7 @@ def demo(root):
 
 class LocalDeck(HTTPServer):
     export = None
+    incoming = None
     subscriptions = None
 
     def discard(self):
@@ -262,7 +263,14 @@ class LocalDeck(HTTPServer):
             self.export.close()
             self.export = None
 
+    def discard_incoming(self):
+        if self.incoming:
+            self.incoming.close()
+            self.incoming = None
+
     def service_actions(self):
+        if self.incoming and self.incoming.expires <= time.monotonic():
+            self.discard_incoming()
         if self.export and self.export.expires <= time.monotonic():
             self.discard()
 
@@ -270,6 +278,7 @@ class LocalDeck(HTTPServer):
         if self.subscriptions:
             self.subscriptions.close()
         self.discard()
+        self.discard_incoming()
         super().server_close()
 
 
@@ -353,6 +362,35 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(409, "text/plain", b"Unavailable")
         self.send(200, "application/json", body)
 
+    def shared_cart(self):
+        from . import deck_history, shared_carts
+
+        server = self.server
+        home = server.owner_home
+        if not home or not deck_history.owner(home):
+            return self.send(404, "text/plain", b"Unavailable")
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if self.headers.get("Content-Type") == "application/octet-stream":
+                server.discard_incoming()
+                server.incoming = shared_carts.Incoming(self.rfile, size)
+                data = server.incoming.preview()
+            else:
+                if not 0 < size <= 4096:
+                    raise ValueError
+                req = json.loads(self.rfile.read(size))
+                if req["action"] == "cancel":
+                    if server.incoming and req.get("token") == server.incoming.token:
+                        server.discard_incoming()
+                    data = {}
+                else:
+                    data = shared_carts.manage(home, req, server.incoming)
+                    if req["action"] == "add":
+                        server.discard_incoming()
+        except Exception:  # noqa: BLE001 - never echo private paths or foreign input
+            return self.send(409, "text/plain", b"Cannot use this conversation copy")
+        self.send(200, "application/json", json.dumps(data).encode())
+
     def import_checkpoint(self):
         from . import deck_history
         from .drive_snapshot import MAX_BLOB, import_checkpoint
@@ -390,6 +428,8 @@ class Handler(BaseHTTPRequestHandler):
             or not self.authorized()
         ):
             return self.send(403, "text/plain", b"Forbidden")
+        if self.path == "/shared-carts":
+            return self.shared_cart()
         if self.path == "/subscriptions/import":
             return self.import_checkpoint()
         if self.path == "/conversation-export":
@@ -772,6 +812,9 @@ class Handler(BaseHTTPRequestHandler):
                     and deck_history.settings(owner)["mode"] == "team",
                     "demo": self.server.demo,
                     "library": self.server.owner_home is not None,
+                    "incoming": self.server.incoming.preview()
+                    if owner and self.server.incoming
+                    else None,
                     "pins": self.server.pin_root is not None,
                     "review": any(
                         isinstance(p, SessionView) and p.review
@@ -820,6 +863,7 @@ def server(sources, *, sample=False, worm=None, pin_root=None, owner_home=None):
 def main(*, machine_views=None, argv=None, owner_home=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true")
+    parser.add_argument("--open-cart", type=Path)
     parser.add_argument(
         "--project",
         nargs=2,
@@ -881,6 +925,21 @@ def main(*, machine_views=None, argv=None, owner_home=None):
             pin_root=args.pin_root,
             owner_home=owner_home,
         ) as http:
+            if args.open_cart:
+                from . import deck_history, shared_carts
+
+                path = args.open_cart
+                if not http.owner_home or not deck_history.owner(http.owner_home):
+                    parser.error("Open a conversation copy in your local Deck")
+                try:
+                    if not path.is_file() or path.is_symlink():
+                        raise ValueError
+                    with path.open("rb") as file:
+                        http.incoming = shared_carts.Incoming(
+                            file, os.fstat(file.fileno()).st_size
+                        )
+                except Exception:  # noqa: BLE001 - keep private details out of the terminal
+                    parser.error("Expected a Deck conversation export up to 128 MiB")
             url = f"http://127.0.0.1:{http.server_port}/#{http.key}"
             if args.no_browser or not webbrowser.open(url):
                 print(url, flush=True)
