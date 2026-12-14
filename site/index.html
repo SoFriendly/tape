@@ -195,7 +195,7 @@ p { text-wrap: pretty; }
   background: var(--dark); border: 1px solid var(--line); border-radius: 10px;
   padding: 14px 16px; font: 400 12.5px/1.6 var(--mono); color: #c9cacd; display: grid; gap: 8px;
 }
-.mini-trace div { display: grid; grid-template-columns: 62px 1fr; gap: 10px; }
+.mini-trace > div { display: grid; grid-template-columns: 62px 1fr; gap: 10px; }
 .mini-trace span { color: var(--muted); }
 .mini-trace .is-t span { color: var(--signal); }
 .mini-trace .is-t { color: var(--ink); }
@@ -526,9 +526,57 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
     <div class="readout"><b>hook</b><span id="readout">julia · delta cache · sync 4.1s → 1.3s</span></div>
   </div>
   <p class="proof">Illustrative handoffs. Julia supplied the open questions and merge status. Some hosts surface warnings only after an edit.</p>
+</div>
+
+<div class="sheet">
+<div class="wrap">
+  <h2 class="spec-title" data-reveal-05 data-scroll="top 97%">Temporal Agent Persistence Engine.</h2>
+  <p class="lede spec-lede">Every agent session ends with knowledge nobody wrote down. The spike that was promising. The setting that finally worked. The approach that fell apart on slow connections. TAPE keeps a timeline of what your agents recorded, with who learned it, when, and under what conditions, so the next agent builds on it instead of rediscovering it.</p>
+</div>
+
+<div class="stage"><canvas id="cart-canvas" aria-hidden="true"></canvas></div>
+
+<div class="wrap">
+  <section class="section" id="seek">
+    <h2 data-reveal-05 data-scroll="top 97%">Git keeps what shipped. TAPE keeps everything you learned getting there.</h2>
+    <p class="lede" style="margin: -18px 0 36px; max-width: 60ch;">Keep <code>AGENTS.md</code> for static rules you write by hand. TAPE gives your team live shared context across sessions, machines, and teammates: reverted experiments, changed minds, and checks nobody writes down.</p>
+    <div class="share benefits">
+      <div><div class="spec-word">Pick up where they left off.</div><p>Promising experiments, partial results and the next step they were about to try.</p></div>
+      <div><div class="spec-word">Skip what’s been ruled out.</div><p>Reverted changes and dead ends, with the reason and conditions when recorded.</p></div>
+      <div><div class="spec-word">Know what’s current.</div><p>Decisions, corrections and what replaced what, so your agent can check before acting on stale knowledge.</p></div>
+    </div>
+
+    <div class="stops" role="group" aria-label="Timeline stops">
+      <button class="stop" data-idx="0" aria-pressed="true">mon · julia<b>Prototypes a delta cache. Sync is 3× faster.</b></button>
+      <button class="stop" data-idx="1" aria-pressed="false">tue · julia’s agent<b>Batching hits an edge case. Work pauses.</b></button>
+      <button class="stop" data-idx="2" aria-pressed="false">wed · your agent<b>Picks up batching, warned off the 8s timeout</b></button>
+      <button class="stop" data-idx="3" aria-pressed="false">thu · team<b>The fix lands in Git</b></button>
+    </div>
+
+    <canvas id="ascii-wave" aria-label="Draggable magnetic waveform"></canvas>
+
+    <div class="trace">
+      <p id="scDesc"></p>
+      <pre id="scCode"></pre>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="wrap">
+  <section class="section" id="deck">
+    <h2 data-reveal-05 data-scroll="top 97%">Your whole team’s agents, on one tape.</h2>
+    <p class="lede share-lead">Invite a teammate to a shared context stream by link. You choose what it carries, and you can revoke access from Deck.</p>
+    <div class="share">
+      <div><div class="spec-word">Also across your own machines</div><p>Take your private tape to another machine, or pair two of them over SSH. Transcripts stay where they were recorded.</p></div>
+      <div><div class="spec-word">Also for open-source maintainers</div><p>Publish signed releases of reviewed findings, so a contributor’s agent starts from what maintainers already learned.</p></div>
+    </div>
+    <img class="deck-img" src="deck-conversations.png" width="1280" height="1019" loading="lazy" alt="TAPE Deck showing conversations across Claude Code and Codex">
+    <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams. live subscriptions are experimental.</p>
+  </section>
 
   <section id="handoff" aria-labelledby="handoff-title">
-    <h2 id="handoff-title" data-reveal-05 data-scroll="top 97%">What Claude knew on the second Mac.</h2>
+    <h2 id="handoff-title" data-reveal-05 data-scroll="top 97%">How does TAPE work on a real project?</h2>
     <p class="lede handoff-lede">We gave Claude Sonnet 5.5 the same ten tasks three ways. With TAPE Drive, Claude cited the first Mac’s evidence in all five handoffs and changed its decision on four.</p>
 
     <div class="stat-strip">
@@ -586,54 +634,6 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
         <p>Across ten tasks, Drive added a median of 38 input tokens versus no history. The two correction lookups added 4,560 and 4,968 tokens. Across seven updates, sync took 59 ms at the median and 146 ms at p95, excluding background polling delays. Each encrypted transfer exceeded the size of its tiny checkpoint.</p>
       </div>
     </details>
-  </section>
-</div>
-
-<div class="sheet">
-<div class="wrap">
-  <h2 class="spec-title" data-reveal-05 data-scroll="top 97%">Temporal Agent Persistence Engine.</h2>
-  <p class="lede spec-lede">Every agent session ends with knowledge nobody wrote down. The spike that was promising. The setting that finally worked. The approach that fell apart on slow connections. TAPE keeps a timeline of what your agents recorded, with who learned it, when, and under what conditions, so the next agent builds on it instead of rediscovering it.</p>
-</div>
-
-<div class="stage"><canvas id="cart-canvas" aria-hidden="true"></canvas></div>
-
-<div class="wrap">
-  <section class="section" id="seek">
-    <h2 data-reveal-05 data-scroll="top 97%">Git keeps what shipped. TAPE keeps everything you learned getting there.</h2>
-    <p class="lede" style="margin: -18px 0 36px; max-width: 60ch;">Keep <code>AGENTS.md</code> for static rules you write by hand. TAPE gives your team live shared context across sessions, machines, and teammates: reverted experiments, changed minds, and checks nobody writes down.</p>
-    <div class="share benefits">
-      <div><div class="spec-word">Pick up where they left off.</div><p>Promising experiments, partial results and the next step they were about to try.</p></div>
-      <div><div class="spec-word">Skip what’s been ruled out.</div><p>Reverted changes and dead ends, with the reason and conditions when recorded.</p></div>
-      <div><div class="spec-word">Know what’s current.</div><p>Decisions, corrections and what replaced what, so your agent can check before acting on stale knowledge.</p></div>
-    </div>
-
-    <div class="stops" role="group" aria-label="Timeline stops">
-      <button class="stop" data-idx="0" aria-pressed="true">mon · julia<b>Prototypes a delta cache. Sync is 3× faster.</b></button>
-      <button class="stop" data-idx="1" aria-pressed="false">tue · julia’s agent<b>Batching hits an edge case. Work pauses.</b></button>
-      <button class="stop" data-idx="2" aria-pressed="false">wed · your agent<b>Picks up batching, warned off the 8s timeout</b></button>
-      <button class="stop" data-idx="3" aria-pressed="false">thu · team<b>The fix lands in Git</b></button>
-    </div>
-
-    <canvas id="ascii-wave" aria-label="Draggable magnetic waveform"></canvas>
-
-    <div class="trace">
-      <p id="scDesc"></p>
-      <pre id="scCode"></pre>
-    </div>
-  </section>
-</div>
-</div>
-
-<div class="wrap">
-  <section class="section" id="deck">
-    <h2 data-reveal-05 data-scroll="top 97%">Your whole team’s agents, on one tape.</h2>
-    <p class="lede share-lead">Invite a teammate to a shared context stream by link. You choose what it carries, and you can revoke access from Deck.</p>
-    <div class="share">
-      <div><div class="spec-word">Also across your own machines</div><p>Take your private tape to another machine, or pair two of them over SSH. Transcripts stay where they were recorded.</p></div>
-      <div><div class="spec-word">Also for open-source maintainers</div><p>Publish signed releases of reviewed findings, so a contributor’s agent starts from what maintainers already learned.</p></div>
-    </div>
-    <img class="deck-img" src="deck-conversations.png" width="1280" height="1019" loading="lazy" alt="TAPE Deck showing conversations across Claude Code and Codex">
-    <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams. live subscriptions are experimental.</p>
   </section>
 </div>
 </main>
