@@ -43,7 +43,7 @@
 
   // 1. MULTITRACK TAPE (#ascii-deck): one lane per agent, drawn in perspective, moving past a playhead.
   //    Recorded segments light up and lift as they cross the head. Vector drawing, no glyphs.
-  const LANES = ['claude code', 'codex', 'antigravity', 'opencode', 'hermes'];
+  const LANES = ['your mac · codex', 'julia’s mac · claude code', 'antigravity', 'opencode', 'hermes'];
   const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
   function drawDeck() {
     if (!deckCanvas) return;
