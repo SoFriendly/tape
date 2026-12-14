@@ -4,6 +4,11 @@ TAPE gives coding agents a shared timeline of project decisions, checks,
 and reverted changes. Browse the history in TAPE Deck or let a connected
 agent retrieve the evidence through MCP.
 
+With full history enabled, Claude Code can check a prior Codex turn
+before repeating an edit. TAPE supplies a reference when it finds a
+strong match. The agent can then read the source with credentials
+masked by default.
+
 ## Install
 
 Use Python 3.11 or newer on macOS or Linux. Run setup in a trusted project.

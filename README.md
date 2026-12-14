@@ -34,7 +34,7 @@ Keep `AGENTS.md` (or `CLAUDE.md`) for **static rules you write by hand**: style 
 
 ## Quickstart
 
-Requires Python 3.11+ on macOS or Linux. The new automatic cross-agent references are in this checkout and postdate PyPI 0.1.0.
+Requires Python 3.11+ on macOS or Linux. Automatic cross-agent references require TAPE 0.2.0 or later and opt-in full history.
 
 ```sh
 pipx install tape-drive
