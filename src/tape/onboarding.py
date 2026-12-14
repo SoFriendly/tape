@@ -115,6 +115,7 @@ def _safe(user, path):
 
 
 def _plan(user, args):
+    from .owner_sync import profile
     from .personal import _identity
 
     if args.no_redact and (not args.client or "hermes" in args.client or args.remove):
@@ -125,15 +126,16 @@ def _plan(user, args):
         raise ValueError(
             "--paired requires --client hermes and uses existing project registrations"
         )
-    home = user / (
-        ".local/share/tape-studio" if args.paired else ".local/share/tape-local"
-    )
+    home = user / ".local/share/tape-studio" if args.paired else profile(user)
     _safe(user, home)
     run = home / "run"
     _safe(user, home / "personal.json")
     _safe(user, home / "setup.json")
     projects = home / "projects.json"
-    for path in (run, projects, home / "machine"):
+    native = user / "Applications/TAPE.app/Contents/MacOS/TAPE"
+    if home.name != "tape-studio" or run.resolve() != native:
+        _safe(user, run)
+    for path in (projects, home / "machine"):
         _safe(user, path)
     scopes = json.loads(projects.read_bytes()) if projects.is_file() else {}
     folder = args.project.resolve()
@@ -184,7 +186,10 @@ def _plan(user, args):
         before = path.read_bytes() if path.exists() else b""
         if name == "hermes":
             after = hermes_client.edit(
-                before.decode(), str(run), args.remove, paired=args.paired
+                before.decode(),
+                str(run),
+                args.remove,
+                paired=home.name == "tape-studio",
             ).encode()
         else:
             try:
@@ -211,7 +216,14 @@ def _plan(user, args):
             )
             _safe(user, config)
             raw = config.read_bytes() if config.exists() else b""
-            edits.append((client + " hooks", config, raw, hooks(raw, run, args.remove)))
+            edits.append(
+                (
+                    client + " hooks",
+                    config,
+                    raw,
+                    hooks(raw, run, args.remove, desktop=home.name == "tape-studio"),
+                )
+            )
 
     policy = home / "personal.json"
     if not args.paired and (not args.remove or policy.exists()):
@@ -290,6 +302,10 @@ def initialize(args, parser):
         )
         changed = sum(before != after for _, _, before, after in edits)
         print(f"  Settings     {changed} to update · {len(edits) - changed} unchanged")
+        if (home / "pair.json").is_file():
+            from .owner_sync import describe
+
+            print("  " + describe(home))
         if args.dry_run:
             for name, path, before, after in edits:
                 print(
@@ -350,7 +366,13 @@ def initialize(args, parser):
                 "Deck setup",
                 setup,
                 setup.read_bytes() if setup.exists() else b"",
-                json.dumps({"mode": workspace, "full_history": full}).encode(),
+                json.dumps(
+                    {
+                        **deck_history.settings(home),
+                        "mode": workspace,
+                        "full_history": full,
+                    }
+                ).encode(),
             )
         )
     else:
@@ -380,7 +402,7 @@ def initialize(args, parser):
             check=False,
             capture_output=True,
         )
-        if probe.returncode:
+        if probe.returncode and home.name != "tape-studio":
             parser.error(
                 "Install TAPE with its mcp extra into a persistent environment first"
             )
@@ -388,16 +410,17 @@ def initialize(args, parser):
         if home.stat().st_uid != os.getuid() or home.stat().st_mode & 0o077:
             parser.error("Local TAPE directory must be private to the current user")
         run = home / "run"
-        launcher = (
-            "#!/bin/sh\n# tape-local launcher\nexec "
-            + shlex.quote(sys.executable)
-            + ' -I -m tape.onboarding "$@"\n'
-        ).encode()
-        old = run.read_bytes() if run.exists() else b""
-        if old and not old.startswith(b"#!/bin/sh\n# tape-local launcher\n"):
-            parser.error("Unrecognized local launcher")
-        update(run, old, launcher)
-        run.chmod(0o700)
+        if home.name != "tape-studio":
+            launcher = (
+                "#!/bin/sh\n# tape-local launcher\nexec "
+                + shlex.quote(sys.executable)
+                + ' -I -m tape.onboarding "$@"\n'
+            ).encode()
+            old = run.read_bytes() if run.exists() else b""
+            if old and not old.startswith(b"#!/bin/sh\n# tape-local launcher\n"):
+                parser.error("Unrecognized local launcher")
+            update(run, old, launcher)
+            run.chmod(0o700)
         if not (home / "machine").exists():
             update(home / "machine", b"", b"Local\n")
         atomic(home / "projects.json", scopes)
@@ -434,6 +457,74 @@ def initialize(args, parser):
         else "Memory ready. Restart connected clients to pick up changes."
     )
 
+    if regular:
+        from . import owner_sync
+
+        if not (home / "pair.json").is_file() and interactive and scopes:
+            import socket
+
+            from . import pair
+
+            aliases = owner_sync.aliases(user)
+            if aliases:
+                print(
+                    "Configured SSH hosts (availability not checked):",
+                    ", ".join(aliases),
+                )
+            host = input(
+                "Pair another computer you own? SSH alias or Enter to skip: "
+            ).strip()
+            if host:
+                try:
+                    pair._once(
+                        home,
+                        argparse.Namespace(
+                            mode="pair",
+                            scope=[
+                                k
+                                for k, v in scopes.items()
+                                if v == str(args.project.resolve())
+                            ],
+                            host=host,
+                            name=socket.gethostname().split(".")[0],
+                            yes=False,
+                        ),
+                    )
+                except (ValueError, KeyError, OSError, subprocess.SubprocessError):
+                    print(
+                        "Pairing incomplete. Check the SSH alias and matching project labels, then retry tape pair."
+                    )
+        if (home / "pair.json").is_file():
+            print(owner_sync.describe(home))
+            if interactive and full:
+                answer = (
+                    input(
+                        "Sync conversations with this computer? [Enter keep, all, projects, off] "
+                    )
+                    .strip()
+                    .lower()
+                )
+                selection = answer
+                if answer == "projects":
+                    print("Registered labels:", ", ".join(scopes))
+                    selection = input("Project labels separated by spaces: ").split()
+                if answer == "off" or (
+                    answer in ("all", "projects")
+                    and selection
+                    and owner_sync.confirm(home, selection)
+                ):
+                    try:
+                        owner_sync.configure(home, selection)
+                    except ValueError as e:
+                        parser.error(str(e))
+                    print(owner_sync.describe(home))
+            if not full:
+                owner_sync.configure(home, "off")
+        else:
+            print(
+                "Another computer? Run tape init there, then tape pair SSH_ALIAS here. Conversation sync requires separate consent on both."
+            )
+
     if regular and interactive and not args.no_open:
         print("Opening TAPE Deck. Press Ctrl-C here to close it.", flush=True)
         open_deck(argparse.Namespace(no_browser=False, demo=False), parser)
@@ -462,7 +553,9 @@ def open_deck(args, parser):
         options.extend(["--open-cart", str(Path(args.cart).absolute())])
     if args.demo:
         return dashboard(argv=["--demo", *options])
-    home = Path.home().resolve() / ".local/share/tape-local"
+    from .owner_sync import profile
+
+    home = profile(Path.home().resolve())
     if not (home / "projects.json").is_file():
         parser.error("Run tape init first")
     os.umask(0o077)
@@ -480,13 +573,19 @@ def main():
     os.umask(0o077)
     home = Path.home().resolve() / ".local/share/tape-local"
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["serve", "worker", "exchange", "attempts"])
+    parser.add_argument(
+        "mode", choices=["serve", "worker", "exchange", "attempts", "history"]
+    )
     parser.add_argument("client", nargs="?", type=_client, choices=SUPPORTED)
     args = parser.parse_args()
     if args.mode == "attempts":
         from .attempt_hook import main as hook
 
         return hook(home)
+    if args.mode == "history":
+        from .owner_sync import endpoint
+
+        return endpoint(home)
     if args.mode == "exchange":
         from .pair import endpoint
 

@@ -330,6 +330,8 @@ async function showLibrary(rescan){
   const n=info.agents.reduce((s,x)=>s+x.sessions,0);
   const turns=info.agents.reduce((s,x)=>s+x.turns,0);
   $('librarySummary').textContent=[count(n,'conversation'),count(info.agents.length,'agent'),turns.toLocaleString()+' turns'].join(' · ');
+  options('libraryMachine','All machines',(info.machines||[]).map(m=>[m,m]));
+  $('libraryMachine').hidden=info.machines?.length<2;
   options('libraryAgent','All agents',info.agents.map(a=>[a.name,providerName(a.name)+' · '+a.sessions]));
   options('exportProject','Choose a project',info.projects.filter(p=>p.exportable).map(p=>[p.id,p.name]));
   options('libraryProject','All projects',info.projects.map(p=>[p.id,p.name]));
@@ -343,7 +345,7 @@ async function showSessions(offset){
  const rows=$('libraryRows'),query=$('libraryQuery').value.trim();
  $('libraryStatus').textContent='Finding conversations…';
  try{
-  const data=await libraryPost('sessions',{agent:$('libraryAgent').value,folder:$('libraryProject').value,query,offset});
+  const data=await libraryPost('sessions',{machine:$('libraryMachine').value,agent:$('libraryAgent').value,folder:$('libraryProject').value,query,offset});
   if(v!==libraryRevision)return;
   rows.replaceChildren();currentHit=null;
   $('libraryStatus').textContent='';
@@ -359,7 +361,7 @@ async function showSessions(offset){
    b.append(line,node('span',item.title||'No text preview','sessionTitle'),node('small',libraryDate(item.time)+' · '+item.count+(query?' matched':' turns')));
    b.onclick=()=>openSession(item,b,true);
    const row=node('div','','pickRow'),pick=node('input');
-   pick.type='checkbox';pick.checked=picked.has(item.conversation);
+   pick.type='checkbox';pick.disabled=!!item.remote;pick.title=item.remote?'Export on the source computer':'';pick.checked=picked.has(item.conversation);
    pick.setAttribute('aria-label','Select '+item.project.name+' conversation from '+libraryDate(item.time));
    pick.onchange=()=>{
     if(pick.checked)picked.set(item.conversation,item);else picked.delete(item.conversation);
@@ -393,7 +395,7 @@ function turnCard(row,highlight){
   more.onclick=async()=>{
    more.disabled=true;
    try{
-    const next=await libraryPost('more',{page:row.page_id,offset:row.next_offset});
+    const next=await libraryPost('more',{machine:currentHit.machine,page:row.page_id,offset:row.next_offset});
     text.append(document.createTextNode(next.text));row.next_offset=next.next_offset;
     if(row.next_offset==null)more.remove()
    }catch{more.textContent='Retry'}finally{more.disabled=false}
@@ -412,7 +414,7 @@ async function showThread(page,direction){
  const v=++threadRevision,box=$('libraryThread');
  box.textContent='Opening conversation…';
  try{
-  const data=await libraryPost('conversation',{page,direction});
+  const data=await libraryPost('conversation',{machine:currentHit.machine,page,direction});
   if(v!==threadRevision)return;
   box.replaceChildren();
   const items=data.items;
@@ -433,6 +435,7 @@ async function showThread(page,direction){
 }
 $('libraryBack').onclick=()=>$('libraryGrid').classList.remove('reading');
 $('libraryFilters').onsubmit=e=>{e.preventDefault();showSessions(0)};
+$('libraryMachine').onchange=()=>{$('libraryProject').value='';showSessions(0)};
 $('libraryAgent').onchange=$('libraryProject').onchange=()=>showSessions(0);
 $('libraryQuery').onsearch=()=>{if(!$('libraryQuery').value)showSessions(0)};
 $('libraryPrev').onclick=()=>showSessions(sessionOffset-20);
@@ -1404,9 +1407,9 @@ $('exportClear').onclick=()=>{
 $('exportOpen').onclick=()=>{
  discardExport();
  const s=$('exportScope');
- s.options[0].disabled=!currentHit;s.options[1].disabled=!picked.size;
+ s.options[0].disabled=!currentHit||!!currentHit.remote;s.options[1].disabled=!picked.size;
  s.options[1].textContent='Selected conversations ('+picked.size+')';
- s.value=picked.size?'picked':currentHit?'current':'project';
+ s.value=picked.size?'picked':currentHit&&!currentHit.remote?'current':'project';
  $('exportProject').value=$('libraryProject').value||currentHit?.project.id||'';
  $('exportTools').checked=false;$('exportSender').value='';$('exportExperiments').checked=false;selectionInfo();exportDialog.showModal()
 };

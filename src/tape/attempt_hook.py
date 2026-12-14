@@ -26,17 +26,31 @@ from .auto_attempts import (
 )
 
 
-def configure(before, run, remove):
+def configure(before, run, remove, *, desktop=False):
     data = json.loads(before or b"{}")
     hooks = data.setdefault("hooks", {})
-    for event in ("UserPromptSubmit", "PreToolUse", "Stop"):
+    for event in (
+        ("UserPromptSubmit", "PreToolUse")
+        if desktop
+        else ("UserPromptSubmit", "PreToolUse", "Stop")
+    ):
         action = {
             "hooks": [
-                {"type": "command", "command": shlex.quote(str(run)) + " attempts"}
+                {
+                    "type": "command",
+                    "command": shlex.quote(str(run))
+                    + (" prompt" if desktop else " attempts"),
+                }
             ]
         }
+        if desktop:
+            action["hooks"][0]["timeout"] = 5
         if event == "PreToolUse":
-            action["matcher"] = "^(Edit|MultiEdit|Write|apply_patch)$"
+            action["matcher"] = (
+                "^(Edit|apply_patch)$"
+                if desktop
+                else "^(Edit|MultiEdit|Write|apply_patch)$"
+            )
         items = hooks.setdefault(event, [])
         if not isinstance(items, list):
             raise TypeError("Invalid hook settings")
@@ -132,10 +146,7 @@ def match(root, event, cards, now):
                 changes.setdefault(filename(root, file), set()).update(
                     change_keys(old, new)
                 )
-            targets.update(
-                filename(root, p)
-                for p in writes(hook_patch(args))
-            )
+            targets.update(filename(root, p) for p in writes(hook_patch(args)))
     elif name == "UserPromptSubmit":
         text = event.get("prompt", "")
         if not text or len(text) > 1800 or text.startswith(("<", "#")):
@@ -268,12 +279,19 @@ def main(home):
             and event.get("tool_name") == "Edit"
         ):
             root = edit_root(root, event.get("tool_input", {}).get("file_path"), roots)
-        note = warning(Path.home().resolve(), root, event, dedupe=True) if registered else None
-        if not note and event.get("hook_event_name") in ("UserPromptSubmit", "PreToolUse"):
+        note = (
+            warning(Path.home().resolve(), root, event, dedupe=True)
+            if registered
+            else None
+        )
+        if not note and event.get("hook_event_name") in (
+            "UserPromptSubmit",
+            "PreToolUse",
+        ):
             from .drive_activity import prompt_note
             from .source_time import asks_as_of
 
-            if not asks_as_of(event.get("prompt","")):
+            if not asks_as_of(event.get("prompt", "")):
                 note = prompt_note(home, event, deliver=True)
                 if not note:
                     from .deployment_recall import prompt_note as prior_deployment

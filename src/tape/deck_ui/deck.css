@@ -280,3 +280,6 @@ footer{padding-bottom:12px}
 #cartError{color:#ff9e80}
 .cartRow{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:10px;overflow-wrap:anywhere}
 .cartRow button{flex:none}
+
+@media(min-width:900px){#libraryFilters:has(#libraryMachine:not([hidden])){grid-template-columns:2fr 1fr 1fr 1.5fr auto}}
+#libraryFilters select{min-width:0}

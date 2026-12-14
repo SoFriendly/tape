@@ -844,6 +844,7 @@ def main():
             "worker",
             "deck",
             "exchange",
+            "history",
             "sync",
             "prompt",
         ],
@@ -871,6 +872,10 @@ def main():
         serve(args.home, _identity(args.agent), read_only=args.mode == "serve-readonly")
     elif args.mode == "deck":
         open_deck(args.home)
+    elif args.mode == "history":
+        from .owner_sync import endpoint
+
+        endpoint(args.home)
     elif args.mode == "exchange":
         import sys
 
@@ -885,7 +890,17 @@ def main():
         from .machines import exchange
 
         result = handle(args.home, {"action": "capture"})
-        print(json.dumps({"capture": result, "received": exchange(args.home)}))
+        from .owner_sync import sync
+
+        print(
+            json.dumps(
+                {
+                    "capture": result,
+                    "received": exchange(args.home),
+                    "history": sync(args.home),
+                }
+            )
+        )
     else:
         import sys
 

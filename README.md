@@ -54,6 +54,8 @@ tape init
 
 **To share one project live:** open **TAPE Drive → Create stream** in Deck, choose **Curated** (approved findings) or **Automatic** (checks and reversals), and invite a collaborator via [private network or optional Iroh link](docs/SUBSCRIPTIONS.md).
 
+**Two computers you own?** This checkout adds [Personal conversation sync](docs/PERSONAL.md#sync-conversations) after PyPI 0.2.0. Check `tape sync --status` before pairing. Deck can show both machines in one library.
+
 Use `tape deck` to reopen Deck, `tape deck --demo` for a [sample check timeline](docs/DECK.md), or `tape init --remove` to disconnect clients cleanly.
 
 ## Which agents can use it?
@@ -86,7 +88,7 @@ Everything is **private by default**. No TAPE cloud account is required.
 
 - **Local backup (opt-in):** `tape init --full-history` stores raw supported conversations in `~/.tape-private/history.cart`. Keep it out of Git. [Backup and controls](docs/PERSONAL.md#backup-and-fidelity)
 - **Connected local agents:** Can call `personal_search`, `personal_seek`, and `page_read` on registered projects and any discoveries you explicitly authorize. Common credentials are masked by default (`--no-redact` opt-out for trusted private clients). Redaction can miss secrets.
-- **Your other machines:** [Optional SSH pairing](docs/PERSONAL.md#pair-a-project) syncs project reports and approved topics; raw transcripts stay where recorded.
+- **Your other machines:** [Optional SSH pairing](docs/PERSONAL.md#pair-a-project) syncs reports and approved topics by default. Separate consent on both devices enables raw conversation copies over SSH. Both copies are unencrypted on disk.
 - **Direct export:** [Share & export](docs/DECK.md#share-conversations) creates a masked copy (offline HTML, text, or searchable `.cart`) for review before sending.
 - **Live subscriptions (experimental):** [TAPE Drive](docs/SUBSCRIPTIONS.md) syncs invited devices over encrypted incremental transfers in **Curated**, **Automatic**, or **Conversations** mode; access can be revoked from Deck.
 - **Signed team/public releases:** [TAPE Drive](docs/REVIEW.md) publishes Ed25519-signed snapshots of explicitly reviewed findings. TAPE never publishes raw conversations or drafts automatically.

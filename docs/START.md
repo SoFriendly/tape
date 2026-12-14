@@ -83,10 +83,10 @@ collector refreshes if the last scan was at least a minute ago. No background
 service is installed. Large histories can delay a call. Run setup again to
 rescan immediately. Use `tape init --remove` to disconnect matching entries.
 Use `tape init --client hermes --remove` separately for the selected
-Hermes profile. Restart clients to close running servers. Local history and folder registrations
-stay under `~/.local/share/tape-local`. This store is separate from the
-[paired installation](PERSONAL.md#pair-a-project). Existing registrations for that installation
-are left alone.
+Hermes profile. Restart clients to close running servers. The CLI uses the existing paired desktop profile when detected. Otherwise it
+uses `~/.local/share/tape-local`. Older profiles remain on disk. Client permissions
+and project registrations from separate profiles are never silently combined.
+The local raw archive lives at `~/.tape-private/history.cart`.
 
 ## Git worktrees
 
@@ -114,7 +114,7 @@ Start in Curated mode and invite one trusted collaborator.
 Automatic mode shares supported project checks and reversals.
 Conversations mode requires full history and a separate sharing decision.
 
-For a second computer, [pair a project over SSH](PERSONAL.md#pair-a-project).
+For a second computer, [pair a project over SSH](PERSONAL.md#pair-a-project), then [choose whether to sync conversations](PERSONAL.md#sync-conversations).
 Use `tape sync` for a single exchange or `tape sync --watch` to keep both
 copies updated while the command runs. For teammates,
 [review a short finding and choose recipients](REVIEW.md). A signature

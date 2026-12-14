@@ -297,13 +297,46 @@ missed every prompt-only revisit. Host support for pre-edit events varies.
 download. Inspect and edit the prefilled public fields first. The download
 is unsigned staging material. [Sign the reviewed release](REVIEW.md) before
 distribution. Drive exports include no transcript rows or private draft
-pointers. Neither the conversation database nor automatic drafts enter SSH
-pairing. No client has a transcript publishing tool.
+pointers. The standard report exchange excludes conversations and automatic drafts. No client has a transcript publishing tool.
 
 ## Owner-to-owner exchange
 
 Two machines controlled by one owner can exchange structured observations over SSH.
 An agent can read the last observed state even when the other machine is asleep.
+
+## Sync conversations
+
+Available in this checkout after PyPI 0.2.0. Install matching builds on both computers.
+Use only with another private computer you control. No TAPE account or Drive stream is needed.
+
+1. Run `tape sync --status` to check for an existing pair. If already paired, keep it.
+   Otherwise [pair a project](#pair-a-project) first. Interactive `tape init` in
+   a project can suggest literal aliases from your SSH config. It does not scan the network.
+2. Choose full history on **each** machine in `tape init`. Confirm conversation
+   sync on each, or run `tape sync --history all` separately on both. This includes
+   past and future sessions, unregistered projects, raw tool output and possible secrets.
+   For selected projects instead, repeat `--project LABEL` on `tape sync` with the
+   same labels on each computer. Only exact selected folders are included.
+3. The existing desktop sync job picks up the change. For CLI-only setups run
+   `tape sync --watch` on the initiating computer and keep it running. Use
+   `tape sync` for one exchange. The first sync can take several minutes.
+4. Open `tape deck` locally. In **Conversations**, filter by machine or search
+   both together. Restart connected agents to load new MCP code. A client can
+   search, seek and read paired turns only for matching project labels it is
+   allowed to access locally. Check that labels identify the same project on
+   both computers. Peer reads are always masked, even for raw local clients.
+   Masking can miss secrets. Model providers can receive the returned text.
+
+SSH protects transport. Each machine keeps a private, unencrypted
+`owner-*.cart` replica inside the active profile. It is separate from the
+original archive, local backup exports, and Drive publishing. Only local
+turns travel out. A checkpoint resumes interrupted copies. SHA-256 checks
+detect corrupt turns. Repeated syncs update a source turn in place. If the
+same chat already existed independently on both machines, both origins can appear.
+
+Use `tape sync --history off` on **both** to disable reads and future updates.
+Existing replicas remain on disk. Disabling one side cannot recall previous copies.
+Refresh Deck and restart agents after changing permissions.
 
 ## Pair a project
 
@@ -328,14 +361,14 @@ projects, choose them together when pairing. For example, run
 use the initiating machine’s short hostname (or `--name`) and the SSH alias
 as distinct labels. Adding more projects later does not extend the pair.
 
-Each exchange carries only the selected projects’ check summaries, source
+By default the report exchange carries only the selected projects’ check summaries, source
 identifiers, recent commit IDs and dates, opaque folder identifiers, and scan
 status. Open `tape deck` to separately approve a topic for the paired computer.
 Review the quoted text and any source references before sharing. Withdrawal
 takes effect after a successful sync. An offline peer can still have a copy,
 and agents can retain information they already received.
 
-This setup supports one pair at a time. Each direction has a 16 MiB snapshot
+This setup supports one pair at a time. Each report direction has a 16 MiB snapshot
 limit. If setup is interrupted, repeat the same pairing command. To disconnect
 or change projects, stop the watcher and run `tape unpair` on **each** computer.
 It forgets that computer's peer snapshot and invalidates the old destination

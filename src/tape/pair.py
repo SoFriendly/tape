@@ -11,7 +11,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import catalog, machines, paired_topics
+from . import catalog, machines, owner_sync, paired_topics
 from .onboarding import refresh
 from .peer import encode
 from .personal import _identity
@@ -45,6 +45,25 @@ def configure(commands):
     )
     sync.add_argument(
         "--watch", action="store_true", help="Repeat every minute until stopped"
+    )
+    opts = sync.add_mutually_exclusive_group()
+    opts.add_argument(
+        "--history",
+        choices=["all", "off"],
+        help="Set owner conversation exchange on this Mac. Enable separately on both.",
+    )
+    opts.add_argument(
+        "--project",
+        action="append",
+        help="Sync history only for these registered labels. Use on both Macs.",
+    )
+    sync.add_argument(
+        "--yes", action="store_true", help="Confirm the owner history grant"
+    )
+    sync.add_argument(
+        "--status",
+        action="store_true",
+        help="Show local pairing and conversation settings",
     )
     commands.add_parser(
         "unpair", help="Stop local exchange and forget this computer's peer snapshot"
@@ -220,6 +239,7 @@ def _once(home, args):
         if args.mode == "unpair":
             if not (home / "pair.json").exists():
                 raise ValueError("No local pair")
+            owner_sync.configure(home, "off")
             (home / "pair.json").unlink()
             (home / "peer.json").unlink(missing_ok=True)
             # Old approvals must never address a subsequent pairing.
@@ -228,7 +248,34 @@ def _once(home, args):
                 "Local pair disconnected. Run tape unpair on the other computer to forget its cached copy."
             )
             return
+        if args.mode == "sync":
+            if getattr(args, "status", False):
+                print(owner_sync.describe(home))
+                return
+            selection = getattr(args, "history", None) or getattr(args, "project", None)
+            if selection:
+                if (
+                    selection != "off"
+                    and not args.yes
+                    and not owner_sync.confirm(home, selection)
+                ):
+                    print("No changes made.")
+                    return
+                owner_sync.configure(home, selection)
+                print(owner_sync.describe(home))
+                return
+            if home.name == "tape-studio":
+                if not machines.pairing(home).get("ssh"):
+                    raise ValueError("Run sync on the initiating machine")
+                from .studio import handle
+
+                handle(home, {"action": "capture"})
+                machines.exchange(home)
+                print("Received history turns:", owner_sync.sync(home) or 0)
+                return
         if args.mode == "pair":
+            if home.name == "tape-studio":
+                raise ValueError("Already paired. Use tape sync --status.")
             projects = catalog.projects(home)
             scopes = args.scope or [
                 s for s, p in projects.items() if p == str(Path.cwd().resolve())
@@ -255,6 +302,7 @@ def _once(home, args):
                 )
             name, host, scopes = pair["name"], pair["ssh"], pair["local"]
         result = exchange(home, name, host, scopes, create=args.mode == "pair")
+        owner_sync.sync(home)
         print(
             f"Synced {len(result)} projects with {host}. Received {sum(result.values())} check reports.",
             flush=True,
@@ -263,8 +311,10 @@ def _once(home, args):
 
 def execute(args, parser):
     os.umask(0o077)
-    home = Path.home().resolve() / ".local/share/tape-local"
+    home = owner_sync.profile(Path.home().resolve())
     watch = getattr(args, "watch", False)
+    if watch and (args.status or args.history or args.project):
+        parser.error("Configure history before starting the watcher")
     try:
         while True:
             try:

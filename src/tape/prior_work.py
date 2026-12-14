@@ -110,54 +110,62 @@ def _lookup(home, event, deliver):
         )
     now = time.time()
     hits = {}
-    with tr.connect(archive) as db:
-        db.execute("PRAGMA busy_timeout=40")
-        deadline = time.monotonic() + 0.15
-        db.set_progress_handler(lambda: time.monotonic() > deadline, 2000)
-        for row in db.execute(
-            """SELECT t.* FROM search CROSS JOIN turns t ON t.id=search.rowid
-            CROSS JOIN turn_times d ON d.turn_id=t.id
-            WHERE search MATCH ? AND t.project=? AND t.agent!=? AND t.session_id!=?
-            AND d.role IN ('user','assistant','tool_call','note') AND d.observed<?
-            ORDER BY search.rowid DESC LIMIT 40""",
-            ("text : (" + expression + ")", root, caller, sid, now),
-        ):
-            if time.monotonic() > deadline:
-                return
-            item = tr.checked(row)
-            if (
-                item["project"] != root
-                or item["agent"] == caller
-                or item["session_id"] == sid
+    from .owner_sync import replica
+
+    copy = replica(home)
+    sources = [(archive, root)]
+    if copy and scopes[0] in copy[2]:
+        sources.append((copy[0], copy[2][scopes[0]]))
+    deadline = time.monotonic() + 0.15
+    for archive, root in sources:
+        with tr.connect(archive) as db:
+            db.execute("PRAGMA busy_timeout=40")
+
+            db.set_progress_handler(lambda: time.monotonic() > deadline, 2000)
+            for row in db.execute(
+                """SELECT t.* FROM search CROSS JOIN turns t ON t.id=search.rowid
+                CROSS JOIN turn_times d ON d.turn_id=t.id
+                WHERE search MATCH ? AND t.project=? AND t.agent!=? AND t.session_id!=?
+                AND d.role IN ('user','assistant','tool_call','note') AND d.observed<?
+                ORDER BY search.rowid DESC LIMIT 40""",
+                ("text : (" + expression + ")", root, caller, sid, now),
             ):
-                continue
-            if len(item["text"]) > 16000:
-                continue
-            body = tr.redact(item["text"])
-            if "[TAPE" in body:
-                continue
-            if file:
+                if time.monotonic() > deadline:
+                    return
+                item = tr.checked(row)
                 if (
-                    not re.search(
-                        r"(?<![\w./-])" + re.escape(file) + r"(?![\w./-])", body
-                    )
-                    or len(text.strip()) < 6
-                    or not re.search(re.escape(text.strip()) + r"(?![\w])", body)
+                    item["project"] != root
+                    or item["agent"] == caller
+                    or item["session_id"] == sid
                 ):
                     continue
-                score = 1
-            else:
-                if item["role"] == "tool_call" or not overlap(query, body):
+                if len(item["text"]) > 16000:
                     continue
-                common = query & anchors(body)
-                if len(common) < 3 and (len(query) > 4 or len(anchors(body)) > 24):
+                body = tr.redact(item["text"])
+                if "[TAPE" in body:
                     continue
-                score = len(common) / len(query)
-                if score < 0.5:
-                    continue
-            key = (item["agent"], item["session_id"])
-            if key not in hits or score > hits[key][0]:
-                hits[key] = (score, row[5], item["agent"], item["turn_index"])
+                if file:
+                    if (
+                        not re.search(
+                            r"(?<![\w./-])" + re.escape(file) + r"(?![\w./-])", body
+                        )
+                        or len(text.strip()) < 6
+                        or not re.search(re.escape(text.strip()) + r"(?![\w])", body)
+                    ):
+                        continue
+                    score = 1
+                else:
+                    if item["role"] == "tool_call" or not overlap(query, body):
+                        continue
+                    common = query & anchors(body)
+                    if len(common) < 3 and (len(query) > 4 or len(anchors(body)) > 24):
+                        continue
+                    score = len(common) / len(query)
+                    if score < 0.5:
+                        continue
+                key = (archive, item["agent"], item["session_id"])
+                if key not in hits or score > hits[key][0]:
+                    hits[key] = (score, row[5], item["agent"], item["turn_index"])
     ranked = sorted(hits.values(), reverse=True)
     if not ranked or len(ranked) > 1 and ranked[0][0] == ranked[1][0]:
         return

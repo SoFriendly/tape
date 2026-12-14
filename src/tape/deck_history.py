@@ -3,9 +3,10 @@
 import json
 import re
 from collections import Counter
+from contextlib import ExitStack
 from pathlib import Path
 
-from . import catalog, drive_projects
+from . import catalog, drive_projects, owner_sync
 from . import transcripts as tr
 from .peer import digest
 
@@ -63,7 +64,7 @@ def _hit(db, checksum):
     )
 
 
-def _sessions(db, projects, agent="", folder="", query="", offset=0):
+def _matches(db, projects, agent="", folder="", query="", offset=0):
     if (
         type(offset) is not int
         or offset < 0
@@ -88,16 +89,35 @@ def _sessions(db, projects, agent="", folder="", query="", offset=0):
         filters.append("search MATCH ?")
         args.append('text : "' + query.replace('"', '""') + '"')
     where = " AND ".join(filters) or "1"
-    rows = db.execute(
+    return db.execute(
         f"""SELECT t.project,t.agent,t.session_id,max(d.observed),count(*),
         min(CASE WHEN d.role='user' THEN t.turn_index END),min(t.turn_index)
         FROM turns t JOIN turn_times d ON t.id=d.turn_id {join} WHERE {where}
         GROUP BY t.project,t.agent,t.session_id
-        ORDER BY max(d.observed) DESC,t.agent,t.session_id,t.project LIMIT 21 OFFSET ?""",
-        (*args, offset),
+        ORDER BY max(d.observed) DESC,t.agent,t.session_id,t.project LIMIT ?""",
+        (*args, offset + 21),
     ).fetchall()
+
+
+def _sessions(sources, agent="", folder="", query="", offset=0):
+    if type(offset) != int or offset < 0:
+        raise ValueError
+    rows = []
+    for machine, (db, projects, remote) in sources.items():
+        if folder and not any(v["id"] == folder for v in projects.values()):
+            continue
+        rows.extend(
+            (machine, r) for r in _matches(db, projects, agent, folder, query, offset)
+        )
+    rows.sort(
+        key=lambda pair: pair[1][3] if pair[1][3] is not None else float("-inf"),
+        reverse=True,
+    )
     results = []
-    for root, provider, session, stamp, n, first, fallback in rows[:20]:
+    for machine, (root, provider, session, stamp, n, first, fallback) in rows[
+        offset : offset + 20
+    ]:
+        db, projects, remote = sources[machine]
         row = db.execute(
             "SELECT * FROM turns WHERE project=? AND agent=? AND session_id=? AND turn_index=?",
             (root, provider, session, first if first is not None else fallback),
@@ -108,6 +128,8 @@ def _sessions(db, projects, agent="", folder="", query="", offset=0):
         results.append(
             {
                 "page": row[5],
+                "machine": machine,
+                "remote": remote,
                 "conversation": digest([root, provider, session]),
                 "agent": provider,
                 "project": projects[root],
@@ -116,7 +138,7 @@ def _sessions(db, projects, agent="", folder="", query="", offset=0):
                 "title": " ".join(text[start : start + 180].split()),
             }
         )
-    return {"items": results, "more": len(rows) > 20}
+    return {"items": results, "more": len(rows) > offset + 20}
 
 
 def _conversation(db, page, *, direction="around"):
@@ -167,11 +189,25 @@ def browse(home, request):
 
         refresh(home, force=True)
         action = "overview"
-    with tr.connect(tr.archive_path(Path.home().resolve())) as db:
-        db.execute("BEGIN")
-        if action == "conversation":
-            return _conversation(db, **request)
-        if action == "more" and set(request) == {"page", "offset"}:
+    local = (
+        (home / "machine").read_text().strip()
+        if (home / "machine").exists()
+        else "Local"
+    )
+    copies = {local: tr.archive_path(Path.home().resolve())}
+    replica = owner_sync.replica(home)
+    if replica:
+        copies[replica[1]] = replica[0]
+    machine = request.pop("machine", "")
+    if machine and machine not in copies:
+        raise ValueError
+    if action in ("conversation", "more"):
+        with tr.connect(copies[machine or local]) as db:
+            db.execute("BEGIN")
+            if action == "conversation":
+                return _conversation(db, **request)
+            if set(request) != {"page", "offset"}:
+                raise ValueError
             item = _hit(db, request["page"])
             return tr.page_read(
                 db,
@@ -181,17 +217,41 @@ def browse(home, request):
                 offset=request["offset"],
                 max_chars=8192,
             )
-        projects = _projects(db, home)
+    if action not in ("sessions", "overview") or (action == "overview" and request):
+        raise ValueError
+    with ExitStack() as stack:
+        sessions = Counter()
+        turns = Counter()
+        folders = []
+        sources = {}
+        for name, path in copies.items():
+            if machine and name != machine:
+                continue
+            db = stack.enter_context(tr.connect(path))
+            db.execute("BEGIN")
+            projects = _projects(db, home)
+            for root, info in projects.items():
+                if name != local:
+                    info.update(id=digest([name, root]), exportable=False, scope=None)
+                if replica:
+                    info["name"] += " · " + name
+                folders.append(info)
+            sources[name] = (db, projects, name != local)
+            if action == "overview":
+                for a, n, total in db.execute("""SELECT agent,count(*),sum(n) FROM
+                  (SELECT agent,session_id,project,count(*) AS n FROM turns GROUP BY agent,session_id,project)
+                  GROUP BY agent"""):
+                    sessions[a] += n
+                    turns[a] += total
         if action == "sessions":
-            return _sessions(db, projects, **request)
-        if action != "overview" or request:
-            raise ValueError
-        rows = db.execute("""SELECT agent,count(*),sum(n) FROM
-            (SELECT agent,session_id,project,count(*) AS n FROM turns GROUP BY agent,session_id,project)
-            GROUP BY agent ORDER BY agent""").fetchall()
+            return _sessions(sources, **request)
         return {
-            "agents": [{"name": a, "sessions": s, "turns": n} for a, s, n in rows],
-            "projects": sorted(projects.values(), key=lambda r: r["name"].casefold()),
+            "machines": list(copies),
+            "agents": [
+                {"name": a, "sessions": sessions[a], "turns": turns[a]}
+                for a in sorted(sessions)
+            ],
+            "projects": sorted(folders, key=lambda r: r["name"].casefold()),
             "mode": settings(home)["mode"],
         }
 

@@ -18,9 +18,11 @@ history, so keep it to yourself. Stop Deck with Ctrl-C.
   also supports signed finding releases.
 
 On paired Macs, the native app and `tape deck` open Conversations when
-the local owner has enabled full history for that installation. Each Mac
-shows its own chats. Pairing exchanges project reports and approved topics
-only. Enabling the browser grants no additional MCP permissions. The demo,
+the local owner has enabled full history for that installation. By default each Mac shows its own chats. With [Personal conversation sync](PERSONAL.md#sync-conversations)
+enabled on both, choose **All machines** or either computer in Conversations.
+The project label includes its source computer. Refresh after a sync to see
+new turns. Search and read copies here, then use the original computer to
+export a conversation. A mirrored conversation cannot be re-shared from Deck. Enabling the browser grants no additional MCP permissions. The demo,
 standalone project views and read-only Tailnet listener cannot open the
 conversation library.
 
