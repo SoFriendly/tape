@@ -860,8 +860,8 @@ def server(sources, *, sample=False, worm=None, pin_root=None, owner_home=None):
     return http
 
 
-def main(*, machine_views=None, argv=None, owner_home=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None, machine_views=None, owner_home=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--open-cart", type=Path)
     parser.add_argument(

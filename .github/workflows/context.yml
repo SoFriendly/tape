@@ -31,10 +31,10 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/evidence"
           cd "$RUNNER_TEMP/evidence"
-          tape build --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
+          tape ci build --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
             --run "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --topic memory --suite portable \
             --junit "$RUNNER_TEMP/report.xml" > SHA256
-          tape recall --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
+          tape ci recall --repo "$GITHUB_WORKSPACE" --project "$GITHUB_REPOSITORY" \
             --sha256 "$(cat SHA256)" --topic memory --suite portable --matching \
             | python -c 'import json,os,sys; r=json.load(sys.stdin)["history"][0]; assert r["status"] == ("passed" if os.environ["TEST_RC"]=="0" else "failed")'
           echo "context.cart SHA-256 $(cat SHA256)" >> "$GITHUB_STEP_SUMMARY"

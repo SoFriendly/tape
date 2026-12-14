@@ -5,7 +5,6 @@ import re
 from copy import deepcopy
 
 from .dm import qwen
-from .feed import connect
 
 _NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 
@@ -65,6 +64,8 @@ def entry(campaign, tick, before, after, action, outcome, *, success=None):
 
 
 def publish_event(port, token, *args, success=None):
+    from .feed import connect
+
     with connect(port, token, "remember", entry(*args, success=success)) as response:
         return json.load(response)["id"]
 

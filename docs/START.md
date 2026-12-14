@@ -104,7 +104,7 @@ them visible, but automatic recent-commit discovery still skips their
 Git redirects. A worktree finding is not proof that a fix merged.
 
 For a [signed GitHub snapshot](GITHUB.md), point
-`tape-github serve --repo` at the desired checkout. Each server follows
+`tape github serve --repo` at the desired checkout. Each server follows
 that checkout's manifest while sharing verified downloads by digest.
 
 ## When you're ready to share

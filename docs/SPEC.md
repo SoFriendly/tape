@@ -1,6 +1,6 @@
 # TAPE · Temporal Agent Persistence Engine
 
-One package, `tape-drive`, supplies the embedded SDK and the `tape-mcp` server, read-only by default.
+One package, `tape-drive`, supplies the embedded SDK and the `tape mcp` server, read-only by default.
 
 ## What runs today
 
@@ -36,7 +36,7 @@ Connect [Recorder](SPEC.md#record-an-agent-loop) to your host’s callbacks
 for automatic capture. Choose what to record and redact sensitive inputs first.
 The SDK writes the data you supply. Keep private archives out of source control.
 
-For a single archive, launch `tape-mcp --archive /absolute/path/delivery.cart`
+For a single archive, launch `tape mcp --archive /absolute/path/delivery.cart`
 from an MCP client. Anyone with access to that server can read the archive.
 [Archive examples and MCP tools](ARCHIVES.md) · [Simulate alternative outcomes](SPEC.md#timeline-control)
 
@@ -101,7 +101,7 @@ The event and compressed UTF-8 output commit in one SQLite transaction. The even
 archive-local page ID, original byte count and SHA-256. The SDK verifies the entire output on read.
 Line selection limits returned text. Reading currently decompresses the entire result in memory.
 
-Start `tape-mcp --archive tests.cart` from a client. Use `recall` to find a matching turn,
+Start `tape mcp --archive tests.cart` from a client. Use `recall` to find a matching turn,
 then `turn` to get its `events[0].outcome.page_id`. For this example the request to `page_read` is
 
 ```json

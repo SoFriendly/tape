@@ -478,7 +478,7 @@ class History(TestCase):
                 "-I",
                 "-c",
                 "from tape.ci import main;main()",
-                "export-backup",
+                "export",
                 str(dst),
             ],
             env=env,

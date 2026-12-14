@@ -94,11 +94,11 @@ def run(args):
 def query(args, timeline):
     if args.command == "show":
         state, events = timeline.recall(args.turn)
-        print(dump(dict(turn=args.turn, state=state, events=events)))
+        print(dump({"turn": args.turn, "state": state, "events": events}))
     elif args.command == "export":
         for t in range(timeline.size):
             state, events = timeline.recall(t)
-            print(dump(dict(state=state, events=events)))
+            print(dump({"state": state, "events": events}))
     elif args.command == "ask":
         if isinstance(timeline, Columns):
             if "event.milestone" in timeline.paths:
@@ -133,7 +133,7 @@ def main():
     try:
         run(parser.parse_args())
     except (ValueError, IndexError, OSError, RuntimeError) as exc:
-        parser.exit(1, f"tape-memory: {exc}\n")
+        parser.exit(1, f"{parser.prog}: {exc}\n")
 
 
 if __name__ == "__main__":

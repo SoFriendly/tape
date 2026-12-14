@@ -65,7 +65,7 @@ Start with the [private handoff example](SPEC.md#private-handoff). Ask for exact
 subject and field names. Each selection must identify one current scalar value.
 
 ```sh
-tape-review preview --root "$HOME/.tape-private" --scope dispatch \
+tape review preview --root "$HOME/.tape-private" --scope dispatch \
   --audience example/dispatch --select 'order 42 delivery window'
 ```
 
@@ -79,7 +79,7 @@ To approve, copy the reviewed card's approval digest into the next command. The
 digest binds the selection, values, timestamps, private sources, scope and audience.
 
 ```sh
-tape-review export --root "$HOME/.tape-private" --scope dispatch \
+tape review export --root "$HOME/.tape-private" --scope dispatch \
   --audience example/dispatch --select 'order 42 delivery window' \
   --approve REVIEWED_DIGEST --output findings.cart
 ```
@@ -111,7 +111,7 @@ preview in a private terminal.
 set -- --audience example/reader --base current.cart \
   --include panel-correction.cart --replace reader_panel refresh_result \
   --include menu.cart --remove old_panel timing
-tape-review compose "$@"
+tape review compose "$@"
 ```
 
 Check the base and input hashes, previous values, additions, replacements,
@@ -120,7 +120,7 @@ Keep it private. With the same arguments, supply the approval digest you
 reviewed and a new output filename.
 
 ```sh
-tape-review compose "$@" --approve REVIEWED_DIGEST --output next.cart
+tape review compose "$@" --approve REVIEWED_DIGEST --output next.cart
 ```
 
 For an addition alone, use just `--base`, `--audience` and `--include`.
@@ -141,8 +141,8 @@ If someone published an update meanwhile, start again from that snapshot.
 Read a trusted local artifact with a known audience.
 
 ```sh
-tape-review read --archive findings.cart --audience example/dispatch 'order 42 delivery window'
-tape-review serve --archive findings.cart --audience example/dispatch
+tape review read --archive findings.cart --audience example/dispatch 'order 42 delivery window'
+tape review serve --archive findings.cart --audience example/dispatch
 ```
 
 A fresh MCP client can discover findings even if it does not know the
@@ -180,9 +180,9 @@ The first command signs a complete replacement. The second withdraws all
 findings, even if the archive is unavailable.
 
 ```sh
-tape-review sign --audience example/dispatch --revision 7 --archive findings.cart \
+tape review sign --audience example/dispatch --revision 7 --archive findings.cart \
   --url https://github.com/example/dispatch/releases/download/v7/findings.cart
-tape-review sign --audience example/dispatch --revision 8 --withdraw
+tape review sign --audience example/dispatch --revision 8 --withdraw
 ```
 
 Every change needs a strictly higher positive revision. To remove one finding,
@@ -196,9 +196,9 @@ checkout and reuse it across sessions and clients. Example invocations assume
 a trusted launch directory.
 
 ```sh
-tape-review serve --repo . --audience example/dispatch --minimum-revision 7
+tape review serve --repo . --audience example/dispatch --minimum-revision 7
 echo '{"prompt":"What is the order 42 delivery window?"}' | \
-  tape-review hook --repo . --audience example/dispatch --minimum-revision 7
+  tape review hook --repo . --audience example/dispatch --minimum-revision 7
 ```
 
 The read-only MCP tool `reviewed_evidence(question)` returns one field and its
@@ -238,9 +238,9 @@ after that check.
 ```sh
 set -- --archive approved.cart --audience example/dispatch --revision 1 \
   --recipient "$ALICE_PUBLIC" --recipient "$BOB_PUBLIC"
-tape-review plan "$@"
+tape review plan "$@"
 # Supply the signing key as raw hex on stdin from your secret manager.
-tape-review seal "$@" --approve "$APPROVAL" --output dispatch-1.cart.sealed
+tape review seal "$@" --approve "$APPROVAL" --output dispatch-1.cart.sealed
 ```
 
 Distribute just the sealed file through a channel you control. Its signed
@@ -259,9 +259,9 @@ secret in tool arguments, project files or agent prompts.
 ```sh
 set -- --sealed "$HOME/team/dispatch.cart.sealed" --audience example/dispatch \
   --minimum-revision 1 --cache "$HOME/.cache/tape/dispatch"
-tape-review read "$@" 'order 42 delivery window'
+tape review read "$@" 'order 42 delivery window'
 # Alternatively start a persistent MCP server, or use hook with JSON on stdin.
-tape-review serve "$@"
+tape review serve "$@"
 ```
 
 ### Receive an encrypted update
@@ -276,7 +276,7 @@ revision, destination and cache for the receiver and all local readers.
 ```sh
 set -- --sealed "$HOME/team/dispatch.cart.sealed" --audience example/dispatch \
   --minimum-revision 1 --cache "$HOME/.cache/tape/dispatch"
-tape-review receive "$@" < dispatch-1.cart.sealed
+tape review receive "$@" < dispatch-1.cart.sealed
 ```
 
 The command prints the authenticated revision, bundle SHA-256 and whether
@@ -301,7 +301,7 @@ an atomic rename. The watcher needs only the pinned publisher public key.
 Keep the recipient identity in the separate reader process.
 
 ```sh
-tape-review receive --watch "$HOME/incoming/dispatch.cart.sealed" \
+tape review receive --watch "$HOME/incoming/dispatch.cart.sealed" \
   --sealed "$HOME/team/dispatch.cart.sealed" --audience example/dispatch \
   --minimum-revision 1 --cache "$HOME/.cache/tape/dispatch"
 ```
@@ -325,7 +325,7 @@ a higher revision. Supply the Ed25519 private key as raw hex on stdin
 from the trusted secret manager, as with `seal`.
 
 ```sh
-tape-review sealed-withdraw --audience example/dispatch --revision 2 \
+tape review sealed-withdraw --audience example/dispatch --revision 2 \
   --output dispatch-2.cart.sealed
 ```
 

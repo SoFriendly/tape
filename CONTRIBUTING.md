@@ -20,8 +20,8 @@ See [security reporting](SECURITY.md) for sensitive problems.
 ## Releasing tape-drive
 
 The PyPI distribution is `tape-drive`. The Python import and main command
-are both `tape`. The existing `tape-memory` history command, citation format
-and Hermes plugin identifiers remain compatible.
+are both `tape`. The wheel installs a single executable. Keep the `tape-memory` citation
+format and Hermes plugin identifiers stable.
 
 1. Choose a new stable `X.Y.Z` version in `pyproject.toml`, run `uv lock`
    and review both files. Check the public package description in `PYPI.md`.

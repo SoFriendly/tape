@@ -355,12 +355,12 @@ def capture(personal, rows):
     return count
 
 
-def main():
+def main(argv=None, *, prog=None):
     from . import antigravity
     from .personal import Personal
 
     os.umask(0o077)
-    cmd = argparse.ArgumentParser(description=__doc__)
+    cmd = argparse.ArgumentParser(prog=prog, description=__doc__)
     cmd.add_argument("--root", type=Path, help="Separate check-report store (optional)")
     cmd.add_argument("--scope", required=True)
     cmd.add_argument("--project", type=Path, required=True)
@@ -387,7 +387,7 @@ def main():
         action="store_true",
         help="Include working directories under the configured project, excluding symlinks outside it",
     )
-    a = cmd.parse_args()
+    a = cmd.parse_args(argv)
     if a.agent in antigravity.ROOTS and a.statements:
         cmd.error("Antigravity capture accepts terminal summaries only")
     if a.location and not a.statements:

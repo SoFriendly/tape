@@ -114,8 +114,8 @@ class Trial:
         return code
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--scope", required=True)
     parser.add_argument("--check", required=True)
@@ -124,7 +124,7 @@ def main():
         "--lookup", action="store_true", help="Only look for previous failures"
     )
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command[:1] != ["--"] or len(args.command) < 2:
         parser.error("Use -- followed by the command and its arguments")
     if args.root.resolve().is_relative_to(Path.cwd().resolve()):

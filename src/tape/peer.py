@@ -173,13 +173,15 @@ def pull(personal, peer, fetch):
                 return {"added": added, "received": received, "cursor": offset}
 
 
-def ssh_pull(personal, host, remote_root, program="tape-personal"):
+def ssh_pull(personal, host, remote_root, program="tape"):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.@-]*", host):
         raise ValueError("Expected a trusted SSH host alias")
 
     def fetch(offset, anchor):
         args = [
             program,
+            "advanced",
+            "personal",
             "emit",
             "--root",
             str(remote_root),
@@ -237,9 +239,9 @@ def serve(personal):
     server.run(transport="stdio")
 
 
-def main():
+def main(argv=None, *, prog=None):
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     modes.add_parser(
         "attempts",
@@ -271,24 +273,26 @@ def main():
         elif mode == "pull":
             cmd.add_argument("--host", required=True)
             cmd.add_argument("--remote-root", required=True)
-            cmd.add_argument("--program", default="tape-personal")
+            cmd.add_argument(
+                "--program", default="tape", help="Remote tape executable path"
+            )
             cmd.add_argument(
                 "--interval",
                 type=int,
                 default=0,
                 help="Seconds between pulls. Default runs once.",
             )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.mode == "attempts":
         from .auto_attempts import read
+        from .owner_sync import profile
 
         user = Path.home().resolve()
         root = str(Path.cwd())
+        registry = profile(user) / "projects.json"
         if (
-            root
-            not in json.loads(
-                (user / ".local/share/tape-local/projects.json").read_bytes()
-            ).values()
+            not registry.is_file()
+            or root not in json.loads(registry.read_bytes()).values()
         ):
             parser.error("Run in a project registered with tape init")
         print(json.dumps(read(user, root), indent=2))

@@ -45,6 +45,7 @@ class TestCI(TestCase):
         sha = ci.build(rows, self.path)
         argv = [
             "tape",
+            "ci",
             "prior",
             "--project",
             "org/repo",
@@ -127,6 +128,7 @@ class TestCI(TestCase):
         )
         args = [
             "tape",
+            "ci",
             "build",
             "--repo",
             str(self.root),
@@ -214,6 +216,7 @@ class TestCI(TestCase):
         sha = ci.build(rows, self.path)
         args = [
             "tape",
+            "ci",
             "topics",
             "--archive",
             str(self.path),

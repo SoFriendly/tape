@@ -56,6 +56,8 @@ tape init
 
 **Two computers you own?** [Personal conversation sync](docs/PERSONAL.md#sync-conversations) requires TAPE 0.3.0 or later on both. Check `tape sync --status` before pairing. Deck can show both machines in one library.
 
+[Command reference](docs/CLI.md) · Run `tape --help` for the available commands.
+
 Use `tape deck` to reopen Deck, `tape deck --demo` for a [sample check timeline](docs/DECK.md), or `tape init --remove` to disconnect clients cleanly.
 
 ## Which agents can use it?

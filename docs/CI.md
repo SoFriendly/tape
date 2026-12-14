@@ -11,7 +11,7 @@ In the tested project, run the suite on a clean checkout and capture JUnit XML.
 Use a new report path for each run. For an existing report from that exact checkout, run
 
 ```sh
-tape build --project org/sdk --topic display --suite bus --run build-127 \
+tape ci build --project org/sdk --topic display --suite bus --run build-127 \
   --junit report.xml --output context.cart > SHA256
 ```
 
@@ -41,10 +41,10 @@ trusted database files. A digest detects changes and does not authenticate the p
 Keep private artifacts within the intended access boundary.
 
 ```sh
-tape pull --archive incoming/context.cart --sha256 "$DIGEST" --project org/sdk
-tape recall --sha256 "$DIGEST" --project org/sdk --repo ../app \
+tape ci pull --archive incoming/context.cart --sha256 "$DIGEST" --project org/sdk
+tape ci recall --sha256 "$DIGEST" --project org/sdk --repo ../app \
   --dependency sdk --topic display --suite bus --last-pass
-tape serve --sha256 "$DIGEST" --project org/sdk --repo ../app --dependency sdk
+tape ci serve --sha256 "$DIGEST" --project org/sdk --repo ../app --dependency sdk
 ```
 
 `pull` verifies and installs a local copy. Outputs must be new files.
@@ -74,7 +74,7 @@ a described run upgrades earlier rows with empty labels. Use stable topic/suite
 identifiers because the latest nonempty description represents the entire pair.
 
 ```sh
-tape topics --archive context.cart --sha256 "$DIGEST" --project org/sdk
+tape ci topics --archive context.cart --sha256 "$DIGEST" --project org/sdk
 ```
 
 The output lists every pair in identifier order with its latest nonempty
@@ -89,12 +89,12 @@ with `serve` or `recall` to check a committed submodule pin.
 
 ## Check an exact candidate
 
-If your runner records a reviewed patch using `tape build --candidate fix.patch`,
+If your runner records a reviewed patch using `tape ci build --candidate fix.patch`,
 another agent can check the proposed bytes against the same base before applying
 them. Run from a clean trusted checkout with an authenticated archive digest.
 
 ```sh
-tape prior --archive context.cart --sha256 "$DIGEST" --project org/sdk \
+tape ci prior --archive context.cart --sha256 "$DIGEST" --project org/sdk \
   --repo ../sdk --topic display --suite bus --candidate fix.patch
 ```
 

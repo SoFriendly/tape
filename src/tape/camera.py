@@ -288,14 +288,14 @@ def verified(home, data, source, *, tree_cache=None):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--aliases", type=Path)
     parser.add_argument("--build", type=Path, action="append", default=[])
     parser.add_argument("--transition", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     aliases = json.loads(args.aliases.read_bytes()) if args.aliases else {}
     captures, skipped = discover(
         args.directory,

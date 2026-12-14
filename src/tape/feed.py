@@ -201,3 +201,7 @@ class Reader:
             if error.code == 404:
                 raise KeyError("Missing memory") from None
             raise
+
+
+if __name__ == "__main__":
+    main()

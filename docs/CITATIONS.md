@@ -50,7 +50,7 @@ server and archive. Discard it at the end of the answer.
 
 ## Other MCP clients
 
-The installed Studio server and the default `tape-mcp` CLI add
+The installed Studio server and the default `tape mcp` CLI add
 `_meta["tape-memory/sources-v1"]` on supported hits. The Python MCP client
 exposes this as `reply.meta`. Each entry has a tool, exact arguments, a
 SHA-256 of the selected result and, for field queries, the field to compare.

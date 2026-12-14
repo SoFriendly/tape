@@ -238,8 +238,8 @@ def server(
     return mcp
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument(
         "--visual", type=Path, help="Read an explicitly paired visual track"
@@ -269,9 +269,19 @@ def main():
         "--writer",
         help="Enable append-only Personal notes with this host-selected author",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.archive.is_file():
         parser.error("Archive does not exist")
+    try:
+        with args.archive.open("rb") as source:
+            magic = source.read(4)
+    except OSError:
+        parser.error("Cannot open archive")
+    if magic in (b"TDM3", b"TCL1"):
+        parser.error(
+            "Legacy history format. Use python -m tape.history export ARCHIVE to read "
+            "the turns as JSONL. For MCP, record an archive with tape.Memory."
+        )
     if args.writer is not None and args.personal_project is None:
         parser.error("--writer requires --personal-project")
     if args.list_projects or args.personal_project is not None:

@@ -63,7 +63,7 @@ with Memory("run.cart") as log:
 PY
 ```
 
-Start the stdio server from your MCP client with `tape-mcp --archive /absolute/path/run.cart`.
+Start the stdio server from your MCP client with `tape mcp --archive /absolute/path/run.cart`.
 Call `recall` with the following arguments. It returns `ready` from the state preceding the failed test.
 
 ```json

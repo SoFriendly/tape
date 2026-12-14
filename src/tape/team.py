@@ -424,8 +424,8 @@ def serve(history, *, default_project=None, related=None, dependency=None):
     server.run(transport="stdio")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     for name in ("delta", "apply-delta"):
         cmd = modes.add_parser(
@@ -516,7 +516,7 @@ def main():
             )
         if mode == "check":
             cmd.add_argument("task")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.mode in ("delta", "apply-delta"):
         from . import github_delta
 

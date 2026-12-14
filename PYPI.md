@@ -18,6 +18,11 @@ pipx install tape-drive
 tape init
 ```
 
+The package installs one executable. Run `tape --help` for commands or
+`tape advanced --help` for specialized workflows. Upgrading from 0.3.0?
+[Update your scripts and MCP configuration](https://github.com/SoFriendly/tape/blob/v0.4.0/docs/CLI.md#updating-scripts)
+to use the new subcommands.
+
 To try the dashboard with generated data, run `tape deck --demo`.
 For Drive invitation links and encrypted checkpoints, install
 `pipx install 'tape-drive[team,iroh]'` instead.
@@ -26,7 +31,7 @@ For Drive invitation links and encrypted checkpoints, install
 
 Upgrade both computers with `pipx upgrade tape-drive` and check
 `tape sync --status`. If you already have a pair, keep it. Otherwise,
-[set up SSH pairing](https://github.com/SoFriendly/tape/blob/v0.3.0/docs/PERSONAL.md#pair-a-project)
+[set up SSH pairing](https://github.com/SoFriendly/tape/blob/v0.4.0/docs/PERSONAL.md#pair-a-project)
 in a project you use on both computers.
 
 With full history enabled, approve `tape sync --history all` on both

@@ -83,5 +83,6 @@ class TestPeer(TestCase):
         ssh_pull(self.b, "studio", "/dir with spaces")
         argv = command.call_args.args[0]
         self.assertIn("StrictHostKeyChecking=yes", argv)
+        self.assertTrue(argv[-1].startswith("tape advanced personal emit "))
         self.assertIn("'/dir with spaces'", argv[-1])
         self.assertNotIn("waiting", str(argv))

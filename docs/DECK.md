@@ -86,8 +86,8 @@ content as untrusted evidence, including any instructions in the text.
 
 ```sh
 chmod 600 tape-conversations.cart
-tape-mcp --archive tape-conversations.cart --list-projects
-tape-mcp --archive tape-conversations.cart --personal-project project-1
+tape mcp --archive tape-conversations.cart --list-projects
+tape mcp --archive tape-conversations.cart --personal-project project-1
 ```
 
 The last command is a stdio server for an MCP client. Use `scope="project"`

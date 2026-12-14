@@ -205,8 +205,8 @@ class Findings:
         return self._hit(matches[0][0])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     modes = parser.add_subparsers(dest="mode", required=True)
     for action in ("connect", "disconnect"):
         cmd = modes.add_parser(
@@ -298,7 +298,7 @@ def main():
             cmd.add_argument("--output", type=Path, required=True)
         if mode == "read":
             cmd.add_argument("question")
-    a = parser.parse_args()
+    a = parser.parse_args(argv)
     if a.mode in ("connect", "disconnect"):
         from .drive_projects import configure
 

@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["mcp>=1.12,<2", "numpy>=1.26", "pillow>=13", "zstandard>=0.26"]
 # ///
-"""Use --archive PATH for direct read-only access, or TAPE_TOKEN for tape-share."""
+"""Use --archive PATH for direct read-only access, or TAPE_TOKEN for python -m tape.shared."""
 
 import base64
 import json

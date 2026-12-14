@@ -368,40 +368,24 @@ def server(rows, repo, *, dependency=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    # The installed desktop launcher imports this entry point.
+    from .cli import main as run
+
+    return run()
+
+
+def command(argv, *, prog):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
-    from . import pair
-    from .onboarding import configure, initialize
-
-    pair.configure(commands)
-
-    configure(
-        commands.add_parser(
-            "init", help="Connect local coding agents to shared project memory"
-        )
-    )
-    checkpoint = commands.add_parser(
-        "read-stream",
-        help="Verify an encrypted TAPE Drive checkpoint and read signed JSON lines",
-    )
-    checkpoint.add_argument("archive", type=Path)
-    checkpoint.add_argument("--publisher", required=True)
-    checkpoint.add_argument("--stream", required=True)
-    backup = commands.add_parser(
-        "export-backup",
-        help="Copy the private raw conversation archive to a new owner-only file",
-    )
-    backup.add_argument("destination", type=Path)
-    deck = commands.add_parser("deck", help="Review local memories from tape init")
-    deck.add_argument("cart", nargs="?", help="Open a received conversation .cart for local review")
-    deck.add_argument("--no-browser", action="store_true")
-    deck.add_argument(
-        "--demo",
-        action="store_true",
-        help="Explore sample data without initializing a project",
-    )
-    for mode in ("build", "pull", "recall", "topics", "serve", "prior"):
-        sub = commands.add_parser(mode)
+    for mode, help_text in {
+        "build": "Create a CI archive from JUnit test results",
+        "pull": "Verify and copy a CI archive",
+        "recall": "Read results for a project and suite",
+        "topics": "List topics and suites",
+        "serve": "Serve verified CI evidence over MCP",
+        "prior": "Look up a candidate patch by digest",
+    }.items():
+        sub = commands.add_parser(mode, help=help_text)
         sub.add_argument("--project", required=True)
         if mode not in ("pull", "topics"):
             sub.add_argument("--repo", type=Path, default=Path.cwd())
@@ -454,28 +438,7 @@ def main():
                 required=mode == "pull",
             )
             sub.add_argument("--sha256", required=True)
-    a = parser.parse_args()
-    if a.mode in ("pair", "sync", "unpair"):
-        return pair.execute(a, parser)
-    if a.mode == "read-stream":
-        from .drive_snapshot import read
-
-        return read(a, parser)
-    if a.mode == "export-backup":
-        from .transcripts import backup
-
-        try:
-            backup(Path.home().resolve(), a.destination)
-        except (OSError, ValueError) as exc:
-            parser.error(str(exc))
-        print("Private, unencrypted backup written. Do not publish this file.")
-        return
-    if a.mode == "deck":
-        from .onboarding import open_deck
-
-        return open_deck(a, parser)
-    if a.mode == "init":
-        return initialize(a, parser)
+    a = parser.parse_args(argv)
     if a.mode == "build":
         if bool(a.previous) != bool(a.previous_sha256):
             parser.error("Supply previous archive and digest together")

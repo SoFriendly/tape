@@ -232,7 +232,7 @@ Verify the publisher and stream IDs separately. Run the command shown in
 Deck to verify the complete chain and print JSON lines on a trusted terminal.
 
 ```sh
-tape read-stream stream.cart --publisher PUBLIC_KEY_HEX --stream STREAM_ID_HEX
+tape advanced read-stream stream.cart --publisher PUBLIC_KEY_HEX --stream STREAM_ID_HEX
 ```
 
 ### Resume from a checkpoint

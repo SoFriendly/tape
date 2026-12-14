@@ -386,7 +386,11 @@ def main():
                 parser.error("Use --follow-grid for a grid stream")
             if app_id == _APPLICATION:
                 parser.error("Use --follow-visual to read an existing visual campaign")
-    agents = json.loads(os.environ["TAPE_AGENTS"])
+    try:
+        agents = json.loads(os.environ["TAPE_AGENTS"])
+        _credentials(agents)
+    except (KeyError, TypeError, ValueError):
+        parser.error("Set TAPE_AGENTS to a JSON object with each agent’s token and mode")
     with ExitStack() as stack:
         if args.snapshot is not None:
             from .grid import GridReader

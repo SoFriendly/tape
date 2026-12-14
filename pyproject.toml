@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tape-drive"
-version = "0.3.0"
-description = "Embedded temporal memory, agent replay and optional visual evidence"
+version = "0.4.0"
+description = "Shared memory for your team's AI coding agents"
 readme = "PYPI.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -27,19 +27,7 @@ Repository = "https://github.com/SoFriendly/tape"
 tape = ["native/*.mm", "deck_ui/*"]
 
 [project.scripts]
-tape-build = "tape.build_receipt:main"
-tape-camera = "tape.camera:main"
-tape-deck = "tape.deck:main"
-tape-trial = "tape.trials:main"
-tape-capture = "tape.session_reports:main"
-tape-personal = "tape.peer:main"
-tape-review = "tape.review:main"
-tape-github = "tape.team:main"
-tape = "tape.ci:main"
-tape-memory = "tape.history:main"
-tape-mcp = "tape.mcp_server:main"
-tape-share = "tape.shared:main"
-tape-feed = "tape.feed:main"
+tape = "tape.cli:main"
 
 [project.optional-dependencies]
 iroh = ["iroh==1.2.0"]

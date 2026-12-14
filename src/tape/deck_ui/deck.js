@@ -261,7 +261,7 @@ async function refresh(){
 }
 async function scan(){
  const panel=$('matches');panel.replaceChildren();
- if(!worm){panel.append(node('div','Connect a checkout and a trusted snapshot with --worm REPO OWNER/PROJECT ARCHIVE. Build the archive using tape-github sync --worm.','card'));return}
+ if(!worm){panel.append(node('div','Connect a checkout and a trusted snapshot with tape advanced deck --worm REPO OWNER/PROJECT ARCHIVE. Build the archive using tape github sync --worm.','card'));return}
  panel.textContent='Checking staged changes…';
  try{
   const r=await fetchData('/worm');
@@ -1720,7 +1720,7 @@ setInterval(()=>{if(!$('teamHome').hidden&&!document.hidden&&!dlg.open)liveOverv
 
 function liveSave(row){
  liveStart('Encrypted checkpoint','Save signed stream history for offline reading. Choose a unique passphrase of at least 16 characters. The team extra is required. Keep this copy and its passphrase private.');
- liveForm.append(node('code','tape read-stream stream.cart --publisher '+row.host+' --stream '+row.id));
+ liveForm.append(node('code','tape advanced read-stream stream.cart --publisher '+row.host+' --stream '+row.id));
  const password=liveField('Passphrase'),repeat=liveField('Repeat passphrase');
  for(const input of [password,repeat]){input.type='password';input.autocomplete='new-password';input.minLength=16;input.maxLength=256}
  liveSubmit('Download encrypted .cart',async()=>{

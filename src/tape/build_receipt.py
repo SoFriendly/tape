@@ -138,14 +138,14 @@ def match(text, receipts):
     }
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog=None):
+    p = argparse.ArgumentParser(prog=prog, description=__doc__)
     p.add_argument("--repo", type=Path, default=Path.cwd())
     p.add_argument("--input", action="append", required=True)
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--receipt", type=Path, required=True)
     p.add_argument("command", nargs=argparse.REMAINDER)
-    args = p.parse_args()
+    args = p.parse_args(argv)
     if args.command[:1] != ["--"] or len(args.command) < 2:
         p.error("Supply -- followed by the build command")
     if args.receipt.exists() or args.receipt.is_symlink():

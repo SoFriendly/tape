@@ -42,7 +42,7 @@ project bindings are visible to the local owner there and excluded from
 agent transcript tools. Run `tape init` inside a project to register it.
 Both Personal and Team keep this archive local. Team adds access to
 separately reviewed and signed findings. Explicit
-`tape-capture --agent ... --logs ... --scope ... --project ...` imports one
+`tape capture --agent ... --logs ... --scope ... --project ...` imports one
 project into this same archive. Give it a JSONL directory or an OpenCode or
 Hermes database file. The optional `--root` also selects a separate structured
 report store for supported terminal reports.
@@ -158,7 +158,7 @@ can take time for large stores.
 
 ### Backup and fidelity
 
-Run `tape export-backup ~/private-history.cart` to create a new file from
+Run `tape export ~/private-history.cart` to create a new file from
 the last capture. The command snapshots SQLite and verifies each page. Copy a
 closed archive directly only while writers are stopped. Keep backups encrypted
 at the filesystem level. They contain secrets, tool output and search indexes.
@@ -183,15 +183,15 @@ The backup preserves collected conversations, not the provider installation.
 
 ### Open a private copy on another machine
 
-Use `tape export-backup` after capture, then transfer the file privately to
+Use `tape export` after capture, then transfer the file privately to
 your other machine. Keep the backup safe and work on a separate copy.
 Only open your own trusted Personal archives. The whole file contains
 raw data for every imported project. Never send this file to teammates.
 
 ```sh
 chmod 600 ~/private-copy.cart
-tape-mcp --archive ~/private-copy.cart --list-projects
-tape-mcp --archive ~/private-copy.cart --personal-project /original/path/to/project
+tape mcp --archive ~/private-copy.cart --list-projects
+tape mcp --archive ~/private-copy.cart --personal-project /original/path/to/project
 ```
 
 Use the last command as a stdio server in your MCP client. The original
@@ -239,7 +239,7 @@ page is suppressed within a session using a local digest retained for up to
 ### Automatic experiment drafts
 
 Registered projects also get private `personal_auto` drafts under
-`~/.tape-private/attempts`. Inspect them with `tape-personal attempts` or in
+`~/.tape-private/attempts`. Inspect them with `tape advanced personal attempts` or in
 Deck under **Projects → Review private attempts**. A completed supported edit
 can be followed by a failing check, a short user rejection or a matching undo.
 A plain Git index reset does not prove a working-tree revert. A failed check
@@ -395,9 +395,9 @@ for terminal reports. Point it at one exact original project working directory.
 Run one process per log format. Omit the interval for a single pass.
 
 ```sh
-tape-capture --root "$HOME/.tape-private" --scope app-a \
+tape capture --root "$HOME/.tape-private" --scope app-a \
   --project "$HOME/src/app-a" --agent codex --logs "$HOME/.codex/sessions" --interval 30
-tape-capture --root "$HOME/.tape-private" --scope app-a \
+tape capture --root "$HOME/.tape-private" --scope app-a \
   --project "$HOME/src/app-a" --agent claude --logs "$HOME/.claude/projects" --interval 30
 ```
 
@@ -421,9 +421,9 @@ The receiving process initiates the connection. Use absolute paths on the remote
 host and keep these settings under the owner's control.
 
 ```sh
-tape-personal pull --root "$HOME/.tape-private" --scope app-a \
+tape advanced personal pull --root "$HOME/.tape-private" --scope app-a \
   --host studio --remote-root /Users/owner/.tape-private \
-  --program /Users/owner/.venv/bin/tape-personal --interval 30
+  --program /Users/owner/.venv/bin/tape --interval 30
 ```
 
 This pulls **every structured observation in the selected scope**, including
@@ -447,15 +447,15 @@ for selected project findings.
 ## Read from the local copy
 
 ```sh
-tape-personal read --root "$HOME/.tape-private" --scope app-a 'What was the last pytest result?'
-tape-personal serve --root "$HOME/.tape-private" --scope app-a
+tape advanced personal read --root "$HOME/.tape-private" --scope app-a 'What was the last pytest result?'
+tape advanced personal serve --root "$HOME/.tape-private" --scope app-a
 ```
 
 The read command accepts `--at` with a Unix timestamp. Configure the second command
 as a stdio MCP server. Use `personal_evidence(question, at=None)` for a single observation, `personal_comparison` for adjacent reports and `personal_last_change` for a change boundary.
 It cannot authorize sharing, select a different scope or initiate synchronization.
 The host can instead send a single JSON object containing a `prompt` to
-`tape-personal hook` with the same root and scope. It returns a JSON `context`
+`tape advanced personal hook` with the same root and scope. It returns a JSON `context`
 string or an empty string. Only pass evidence to model providers authorized to
 receive it. A host integration must invoke the hook and can suppress or deduplicate
 its output. Installing the package alone does not start background processes.
@@ -485,7 +485,7 @@ with TemporaryDirectory() as directory:
     print(Personal(root, "home").context("What do I prefer for shipping updates?"))
 ```
 
-For an authorized log directory, add `--statements` to `tape-capture`.
+For an authorized log directory, add `--statements` to `tape capture`.
 Optionally repeat `--location workbench` for named locations with **one** occupant.
 Use `--include-subdirs` only if sessions working in descendant directories
 belong in this scope. Exact project matching is the default. Capture stops
@@ -550,7 +550,7 @@ Choose a private root outside the checkout. Use a distinct scope per project
 and a check name per procedure and environment.
 
 ```sh
-tape-trial --root "$HOME/.tape-private" --scope display --check bus \
+tape advanced trial --root "$HOME/.tape-private" --scope display --check bus \
   --input test/host/run_bus.py --input test/host/test_bus.cpp \
   --input src/bus/EpdBus.cpp --input src/bus/EpdBus.h \
   -- python3 test/host/run_bus.py
@@ -617,7 +617,7 @@ From Python, call `personal.comparison("order 42 delivery window")`.
 The MCP tool is `personal_comparison`. The CLI equivalent is
 
 ```sh
-tape-personal compare --root "$HOME/.tape-private" --scope dispatch \
+tape advanced personal compare --root "$HOME/.tape-private" --scope dispatch \
   'order 42 delivery window'
 ```
 
@@ -650,7 +650,7 @@ tool `personal_last_change`, or the CLI. All accept the same cutoff as
 in supported questions. It reads only the private timeline.
 
 ```sh
-tape-personal last-change --root "$HOME/.tape-private" --scope dispatch \
+tape advanced personal last-change --root "$HOME/.tape-private" --scope dispatch \
   'When did the delivery window for order 42 last change?'
 ```
 
@@ -720,7 +720,7 @@ if result["status"] != "same_report":
 ```
 
 A separate worker can pipe the saved JSON object to
-`tape-personal recheck --root "$HOME/.tape-private" --scope dispatch --max-age-seconds 3600`.
+`tape advanced personal recheck --root "$HOME/.tape-private" --scope dispatch --max-age-seconds 3600`.
 Check the JSON status on success. Invalid inputs or storage errors must
 also stop reuse. Do not take the evidence or policy from a model or
 untrusted checkout.
