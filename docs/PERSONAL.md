@@ -306,7 +306,7 @@ An agent can read the last observed state even when the other machine is asleep.
 
 ## Sync conversations
 
-Available in this checkout after PyPI 0.2.0. Install matching builds on both computers.
+Install matching versions of TAPE 0.3.0 or later on both computers.
 Use only with another private computer you control. No TAPE account or Drive stream is needed.
 
 1. Run `tape sync --status` to check for an existing pair. If already paired, keep it.

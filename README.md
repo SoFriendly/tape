@@ -54,7 +54,7 @@ tape init
 
 **To share one project live:** open **TAPE Drive → Create stream** in Deck, choose **Curated** (approved findings) or **Automatic** (checks and reversals), and invite a collaborator via [private network or optional Iroh link](docs/SUBSCRIPTIONS.md).
 
-**Two computers you own?** This checkout adds [Personal conversation sync](docs/PERSONAL.md#sync-conversations) after PyPI 0.2.0. Check `tape sync --status` before pairing. Deck can show both machines in one library.
+**Two computers you own?** [Personal conversation sync](docs/PERSONAL.md#sync-conversations) requires TAPE 0.3.0 or later on both. Check `tape sync --status` before pairing. Deck can show both machines in one library.
 
 Use `tape deck` to reopen Deck, `tape deck --demo` for a [sample check timeline](docs/DECK.md), or `tape init --remove` to disconnect clients cleanly.
 

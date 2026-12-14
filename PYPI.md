@@ -22,10 +22,25 @@ To try the dashboard with generated data, run `tape deck --demo`.
 For Drive invitation links and encrypted checkpoints, install
 `pipx install 'tape-drive[team,iroh]'` instead.
 
+## Two computers, one library
+
+Upgrade both computers with `pipx upgrade tape-drive` and check
+`tape sync --status`. If you already have a pair, keep it. Otherwise,
+[set up SSH pairing](https://github.com/SoFriendly/tape/blob/v0.3.0/docs/PERSONAL.md#pair-a-project)
+in a project you use on both computers.
+
+With full history enabled, approve `tape sync --history all` on both
+computers, or use `tape sync --project LABEL` for matching project labels.
+For CLI-only installations, run `tape sync --watch` on the initiating
+computer. Open `tape deck` to filter conversations by machine.
+
 ## Privacy
 
 Full conversation backup is opt-in and stores raw history locally,
-including any secrets, without file-level encryption. Connected agents
+including any secrets, without file-level encryption. Optional owner sync transfers
+raw history over SSH and stores a separate unencrypted copy on the other
+computer. Use `tape sync --history off` on both to stop. Existing copies
+remain on disk. Connected agents
 can send retrieved content to their providers. Default masking can miss
 credentials. Review the project, recipients and sharing mode before
 enabling a live subscription.
