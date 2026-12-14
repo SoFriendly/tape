@@ -3,34 +3,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-5T4GRy9I1fPJDX2KXCaVy9lQogmvjSGFG6ZUpsc/+sY='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-5T4GRy9I1fPJDX2KXCaVy9lQogmvjSGFG6ZUpsc/+sY='; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <title>Join a project · TAPE Drive</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f3ed;color:#1c2924;font:16px/1.55 system-ui,sans-serif}
-main{max-width:660px;margin:7vh auto;padding:24px}
-header{display:flex;gap:14px;align-items:center;font-size:18px;letter-spacing:.05em}
-svg{background:#184c40;border-radius:9px}
-h1{font-size:clamp(32px,6vw,46px);line-height:1.1;letter-spacing:-.045em;margin:32px 0 12px}
-ol{padding:0;list-style:none;counter-reset:step}
-li{position:relative;padding:20px 0 20px 44px;border-top:1px solid #ccd3cb;counter-increment:step}
-li:before{content:counter(step);position:absolute;left:0;background:#dfe8de;border-radius:100%;width:30px;text-align:center;line-height:30px;font-weight:650}
-p{margin:5px 0 16px}
-li p{margin:4px 0}
-code{overflow-wrap:anywhere}
-button{border:0;border-radius:10px;padding:14px 22px;background:#184c40;color:white;font:inherit;font-weight:600;margin:12px 0;cursor:pointer}
-textarea{width:100%;height:110px}
-small{display:block;color:#4d6059}
+:root {
+  --bg: #111112;
+  --surface: #18181a;
+  --dark: #0c0c0d;
+  --ink: #f5f5f2;
+  --muted: #8b8d93;
+  --line: #28292d;
+  --signal: #ff3b1d;
+  --orange: #ff683d;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+  --sub: #a4a6ad;
+  --border: #3a3b40;
+  --hover: #222226;
+  --selected: #38231e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+main { max-width: 748px; margin: 0 auto; padding: 28px clamp(18px,4vw,32px) 56px; }
+header { display: flex; align-items: center; gap: 12px; font: 600 18px var(--sans); letter-spacing: -.03em; }
+header span { font-weight: 400; color: var(--sub); }
+.logo {
+  font: 18px/1 ui-monospace, Menlo, monospace; color: #1e1e19; background: var(--orange);
+  padding: 6px 7px 9px; border-radius: 5px; position: relative; line-height: 1;
+}
+.logo b { font-size: 11px; }
+.logo::after {
+  content: ''; position: absolute; border-bottom: 4px solid var(--bg);
+  border-inline: 3px solid transparent; bottom: 0; left: 10px; right: 10px;
+}
+
+h1 { margin: clamp(40px,7vw,72px) 0 14px; font: 500 clamp(32px,5vw,48px)/1.1 var(--sans); letter-spacing: -.035em; }
+p { color: var(--sub); margin: 5px 0 0; text-wrap: pretty; }
+#intro { max-width: 52ch; }
+ol { padding: 0 clamp(18px,4vw,32px); margin: 32px 0 18px; background: var(--surface); border-radius: 24px; list-style: none; counter-reset: step; }
+li { position: relative; padding: 24px 0 24px 42px; counter-increment: step; }
+li + li { border-top: 1px solid var(--line); }
+li::before { content: counter(step,decimal-leading-zero); position: absolute; left: 0; top: 29px; font: 500 14px var(--mono); color: var(--orange); }
+strong { font-weight: 500; font-size: 18px; letter-spacing: -.025em; }
+code,textarea { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+button { display: flex; align-items: center; gap: 16px; border: 0; border-radius: 60px; padding: 5px 5px 5px 20px; background: var(--ink); color: var(--dark); font: 500 15px var(--sans); margin: 18px 0; cursor: pointer; }
+button:not(:has(svg)) { padding: 12px 20px; }
+button svg { background: var(--signal); color: var(--dark); border-radius: 50%; padding: 9px; width: 34px; height: 34px; }
+button:hover svg { background: var(--orange); }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+textarea { width: 100%; height: 120px; padding: 12px; border-radius: 12px; background: var(--dark); border: 1px solid var(--border); }
+small { display: block; color: var(--sub); }
+#publisher { display: block; margin-top: 4px; font-size: 12px; }
+@media (max-width: 520px) {
+ li { padding: 20px 0; }
+ li::before { position: static; margin-right: 12px; }
+}
 </style>
 <main>
-<header><svg width="44" height="36" viewBox="0 0 44 36" aria-hidden="true"><path d="M13 10H31a8 8 0 0 1 0 16H13a8 8 0 0 1 0-16" fill="none" stroke="#e1f5dc" stroke-width="2"/><circle cx="13" cy="18" r="3" fill="#e1f5dc"/><circle cx="31" cy="18" r="3" fill="#e1f5dc"/></svg><strong>TAPE Drive</strong></header>
+<header><div class="logo" aria-hidden="true">◉<b>━</b>◉</div><div>TAPE <span>Drive</span></div></header>
 <h1>Join a shared project</h1>
 <p id="intro">Open the complete invitation link sent by the publisher.</p>
 <section hidden id="steps">
 <ol>
 <li><strong>Open TAPE Deck</strong><p>Run <code>tape deck</code>. For a first install, get a trusted TAPE checkout from your team. Run <code>uv tool install '.[team,iroh]'</code> there, then <code>tape init</code> in your project.</p></li>
 <li><strong>Request access</strong><p>Choose TAPE Drive → Subscribe. Paste this code and compare the publisher’s device ID with them privately.</p>
-<button id="copy">Copy invitation code</button><textarea aria-label="Invitation code" readonly hidden></textarea>
+<button id="copy" aria-live="polite">Copy invitation code<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg></button><textarea aria-label="Invitation code" readonly hidden></textarea>
 <small>Publisher device</small><code id="publisher"></code></li>
 <li><strong>Choose your local project</strong><p>Confirm your device ID with the publisher. Once approved, check access in Deck, review the sharing mode and select your folder. Leave contributions off to receive updates only.</p></li>
 </ol>

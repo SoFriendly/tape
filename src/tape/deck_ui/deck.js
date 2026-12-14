@@ -37,8 +37,8 @@ function tracks(){
   b.append(heading,canvas,node('span',group.length));$('tracks').append(b);
   b.onclick=()=>{active=active===name?'':name;limit=50;tracks();list()};
   const w=canvas.width=Math.max(40,canvas.clientWidth*2),h=canvas.height=62,ctx=canvas.getContext('2d');
-  ctx.fillStyle='#343931';ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#484c46';for(let p=0;p<w;p+=22)ctx.fillRect(p,0,1,h);
+  ctx.fillStyle='#28292d';ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#3a3b40';for(let p=0;p<w;p+=22)ctx.fillRect(p,0,1,h);
   const bins=new Map();
   for(const e of group){
     const x=Math.round(((date(e).getTime()-start)/Math.max(1,end-start))*(w-10)/10)*10;

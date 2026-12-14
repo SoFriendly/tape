@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAPE Deck</title><link rel="stylesheet" href="/deck.css"><script src="/deck.js" defer></script></head>
-<body><header><div class="bar"><div class="logo" aria-hidden="true">◉<b>━</b>◉</div><strong>TAPE <span>Deck</span></strong><div id="mode">LOCAL</div><button id="refresh">↻ Refresh</button></div></header>
+<body><header><div class="bar"><div class="logo" aria-hidden="true">◉<b>━</b>◉</div><strong>TAPE <span>Deck</span></strong><div id="mode">LOCAL</div><button id="refresh" aria-label="Refresh" title="Refresh">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
+</button></div></header>
 <main>
 <nav><button hidden id="conversations" aria-pressed="false">Conversations</button><button id="timeline" aria-pressed="true">Memory</button><button hidden id="catalog" aria-pressed="false">Projects</button><button hidden id="driveTab" aria-pressed="false">TAPE Drive</button><button id="worm" aria-pressed="false">TAPE Worm</button></nav>
 <p id="error" role="alert" hidden></p>
@@ -28,7 +30,9 @@
 <section id="teamHome" hidden>
 <div class="top"><div><div class="label">SHARED PROJECT MEMORY</div><h1>TAPE Drive</h1></div><div id="teamSummary"></div></div>
 <section id="subscriptions" aria-label="Live subscriptions">
-<div class="liveHeader"><h2>Live subscriptions</h2><button id="liveRefresh">Refresh</button></div>
+<div class="liveHeader"><h2>Live subscriptions</h2><button id="liveRefresh" aria-label="Refresh subscriptions" title="Refresh subscriptions">
+<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg>
+</button></div>
 <p>Deck syncs while running. You can also sync while a local coding agent is connected. Only invited devices can connect. New streams start empty. Subscribers can read the stream's entire history, including earlier contributions.</p>
 <div class="liveHeader"><button id="liveCreate">Create stream</button><button id="liveJoin">Subscribe</button><button id="liveContact">My device code</button><button id="liveAgentSync" hidden></button></div>
 <p role="status" id="liveStatus"></p>

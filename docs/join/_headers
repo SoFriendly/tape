@@ -4,4 +4,4 @@
   X-Frame-Options: DENY
   Cache-Control: no-store, no-transform
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-5T4GRy9I1fPJDX2KXCaVy9lQogmvjSGFG6ZUpsc/+sY='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-5T4GRy9I1fPJDX2KXCaVy9lQogmvjSGFG6ZUpsc/+sY='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
