@@ -1,6 +1,6 @@
 # TAPE · Temporal Agent Persistence Engine
 
-One package, `tape-memory`, supplies the embedded SDK and the `tape-mcp` server, read-only by default.
+One package, `tape-drive`, supplies the embedded SDK and the `tape-mcp` server, read-only by default.
 
 ## What runs today
 

@@ -1,0 +1,84 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          version = project["version"]
+          if project["name"] != "tape-drive" or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              raise SystemExit("Expected tape-drive and a stable X.Y.Z version")
+          if os.environ["GITHUB_EVENT_NAME"] == "release" and os.environ["RELEASE_TAG"] != f"v{version}":
+              raise SystemExit(f"Expected release tag v{version}")
+          PY
+      - name: Build source and wheel, then validate metadata
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Test the installed wheel in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          source "$RUNNER_TEMP/smoke/bin/activate"
+          python -m pip install dist/*.whl
+          python -m pip check
+          tape init --help
+          tape deck --help
+          python -I - <<'PY'
+          from importlib.resources import files
+          from importlib.metadata import version
+          import tomllib
+          with open("pyproject.toml", "rb") as config:
+              assert version("tape-drive") == tomllib.load(config)["project"]["version"]
+          for asset in ("index.html", "deck.js", "deck.css"):
+              assert (files("tape") / "deck_ui" / asset).is_file(), asset
+          PY
+          python -m pip install pytest
+          python -m pytest -q tests/test_ci.py tests/test_recorder.py tests/test_deck.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' && !github.event.release.prerelease && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/tape-drive/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

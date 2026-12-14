@@ -59,7 +59,7 @@ class AgentSDK(TestCase):
             self.assertEqual(forecast.simulations, 3)
         self.assertEqual(raw, self.path.read_bytes())
 
-    @skipUnless(MCP, "install tape-memory[mcp]")
+    @skipUnless(MCP, "install tape-drive[mcp]")
     def test_coding_agent_replay(self):
         run = subprocess.run(
             [sys.executable, ROOT / "examples/coding_agent_replay.py", self.path],
@@ -79,7 +79,7 @@ class AgentSDK(TestCase):
         )
         self.assertFalse(data["reproduced"]["passed"])
 
-    @skipUnless(MCP, "install tape-memory[mcp]")
+    @skipUnless(MCP, "install tape-drive[mcp]")
     def test_bell_mcp_read_only(self):
         from tape.mcp_server import server
 
@@ -98,7 +98,7 @@ class AgentSDK(TestCase):
         asyncio.run(check())
         self.assertEqual(before, self.path.read_bytes())
 
-    @skipUnless(MCP, "install tape-memory[mcp]")
+    @skipUnless(MCP, "install tape-drive[mcp]")
     def test_direct_event_pages_mcp(self):
         from tape.mcp_server import server
 
@@ -127,7 +127,7 @@ class AgentSDK(TestCase):
 
         asyncio.run(check())
 
-    @skipUnless(MCP, "install tape-memory[mcp]")
+    @skipUnless(MCP, "install tape-drive[mcp]")
     def test_handoff_fields(self):
         from tape.mcp_server import server
 

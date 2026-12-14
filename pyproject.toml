@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tape-memory"
+name = "tape-drive"
 version = "0.1.0"
 description = "Embedded temporal memory, agent replay and optional visual evidence"
-readme = "README.md"
+readme = "PYPI.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=42",
@@ -16,6 +18,10 @@ dependencies = [
     "pillow>=13.0.0",
     "zstandard>=0.26.0",
 ]
+
+[project.urls]
+Homepage = "https://tape.page"
+Repository = "https://github.com/SoFriendly/tape"
 
 [tool.setuptools.package-data]
 tape = ["native/*.mm", "deck_ui/*"]
