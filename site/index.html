@@ -3,41 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>tape — git synchronizes code. tape synchronizes what your agents know.</title>
-<meta name="description" content="Live, shared temporal memory for AI agents across Claude Code, Codex, Antigravity, OpenCode, and Hermes.">
+<title>tape: git synchronizes code. tape synchronizes what your agents know.</title>
+<meta name="description" content="Shared memory for AI coding agents, across your machines, your team and your open-source contributors. Works with Claude Code, Codex, Antigravity, OpenCode, and Hermes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
 <style>
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --dark: #111112;
-  --ink: #111111;
-  --muted: #7c7c77;
-  --line: #e4e4de;
+  --bg: #111112;
+  --surface: #18181a;
+  --dark: #0c0c0d;
+  --ink: #f5f5f2;
+  --muted: #8b8d93;
+  --line: #28292d;
   --signal: #ff3b1d;
   --orange: #ff683d;
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 15px/1.6 var(--sans);
+  font: 400 16px/1.6 var(--sans);
+  letter-spacing: -0.01em;
+  --btn-accent: var(--signal);
+  --btn-color: var(--orange);
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 code, pre { font-family: var(--mono); }
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 28px; }
 
-/* Whisper-quiet nav */
 header { padding: 28px 0; }
-.topbar { display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 12px; font: 600 18px var(--sans); letter-spacing: -0.03em; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font: 600 18px var(--sans); letter-spacing: -0.03em; }
 .logo {
   font: 18px/1 ui-monospace, Menlo, monospace; color: #1e1e19; background: var(--orange);
   padding: 6px 7px 9px; border-radius: 5px; position: relative; line-height: 1;
@@ -47,73 +48,83 @@ header { padding: 28px 0; }
   content: ''; position: absolute; border-bottom: 4px solid var(--bg);
   border-inline: 3px solid transparent; bottom: 0; left: 10px; right: 10px;
 }
-.nav { display: flex; gap: 24px; font: 400 12px var(--mono); color: var(--muted); }
-.nav a:hover { color: var(--ink); }
 
-/* Hero: Maximum negative space, quiet Swiss neo-grotesque */
-.hero { padding: 72px 0 96px; }
+.hero { padding: 72px 0 56px; }
 h1 {
   margin: 0 0 18px;
   font: 500 clamp(32px, 4.2vw, 48px)/1.1 var(--sans);
   letter-spacing: -0.035em;
   max-width: 24ch;
+  text-wrap: balance;
 }
+p { text-wrap: pretty; }
 .lede {
-  margin: 0 0 36px;
+  margin: 0;
   font: 400 16px/1.6 var(--sans);
   color: var(--muted);
   max-width: 48ch;
 }
+.cta-row { display: flex; align-items: stretch; gap: 20px; flex-wrap: wrap; margin-top: 40px; }
+/* Same row, same height: the button stretches to the install pill */
+.cta-row .button { height: auto; min-height: 52px; }
+[data-footer-1] [data-footer] .button { color: var(--surface-0); }
+/* In the hero the pill button takes the install pill's dark fill and outline, so the two read as one size */
+.hero .button { --text-1: var(--dark); --surface-0: #f5f5f2; }
+.hero .button .fill { box-shadow: inset 0 0 0 1px #3a3b40; }
 
-/* Single floating hardware cassette unit */
-.unit {
-  background: var(--dark);
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid #1d1e20;
-  margin-bottom: 24px;
+/* The tape runs edge to edge and fades into the page */
+.stage {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
-#ascii-deck {
-  display: block; width: 100%; height: 320px; cursor: crosshair;
-}
+#ascii-deck { display: block; width: 100%; height: clamp(320px, 46vw, 520px); }
 .unit-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 12px 18px;
-  border-top: 1px solid #222326;
-  background: #0c0c0d;
+  padding: 12px 18px; margin-bottom: 120px;
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--dark);
   flex-wrap: wrap;
 }
 .controls { display: flex; gap: 4px; }
 .tbtn {
   background: transparent; color: #7e8086; border: 1px solid transparent;
-  padding: 5px 10px; border-radius: 4px; font: 400 11px var(--mono);
+  padding: 5px 10px; border-radius: 4px; font: 400 13px var(--mono);
   cursor: pointer; transition: color 0.12s, background 0.12s;
 }
 .tbtn:hover { color: #f5f5f2; }
 .tbtn[aria-pressed="true"] { color: #f5f5f2; background: #1d1e22; border-color: #2f3137; }
 .tbtn.rec[aria-pressed="true"] { color: var(--signal); border-color: rgba(255,59,29,0.45); }
 .readout {
-  font: 400 12px var(--mono); color: #a6a8ad;
+  font: 400 14px var(--mono); color: #a6a8ad;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .readout b { color: var(--signal); font-weight: 500; margin-right: 8px; }
 
-/* Quiet 1-line install bar */
 .install {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 13px 16px; border: 1px solid var(--line); background: var(--surface);
-  font: 400 13px var(--mono);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  flex: 1 1 420px; max-width: 560px; min-height: 52px;
+  padding: 0 10px 0 22px; border: 1px solid #3a3b40; border-radius: 60px; background: var(--dark);
+  font: 400 16px var(--mono);
 }
 .install button {
   background: transparent; border: 0; padding: 2px 6px;
-  font: 500 12px var(--mono); color: var(--muted); cursor: pointer;
+  font: 500 14px var(--mono); color: var(--orange); cursor: pointer;
 }
 .install button:hover { color: var(--ink); }
 
-/* Section: Unboxed Ink-on-Paper Scrubber */
-.section { padding: 84px 0; border-top: 1px solid var(--line); }
-.kicker { font: 500 11px var(--mono); letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin: 0 0 12px; }
-h2 { margin: 0 0 36px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter-spacing: -0.025em; }
+/* A white sheet layered over the page: rounded, and inset like the page is when it lifts off the footer */
+.sheet {
+  --gutter: 56px;
+  position: relative; z-index: 1;
+  margin: 0 var(--gutter); padding: 96px 0 24px; overflow: clip;
+  background: var(--surface); border-radius: 32px;
+  border: 1px solid var(--line);
+}
+@media (max-width: 1024px) { .sheet { --gutter: 32px; } }
+@media (max-width: 600px) { .sheet { --gutter: 12px; border-radius: 24px; } }
+
+.section { padding: 96px 0; }
+h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter-spacing: -0.025em; text-wrap: balance; }
 
 .stops {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
@@ -122,9 +133,9 @@ h2 { margin: 0 0 36px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 .stop {
   background: transparent; border: 0; border-top: 1px solid var(--line);
   padding: 12px 0 0; text-align: left; cursor: pointer; color: var(--muted);
-  font: 400 11px var(--mono); transition: border-color 0.12s;
+  font: 400 14px var(--mono); transition: border-color 0.12s;
 }
-.stop b { display: block; margin-top: 4px; font: 500 13.5px var(--sans); color: var(--ink); }
+.stop b { display: block; margin-top: 4px; font: 500 16px var(--sans); color: var(--ink); }
 .stop[aria-pressed="true"] { border-top: 2px solid var(--signal); padding-top: 11px; color: var(--signal); }
 
 #ascii-wave {
@@ -132,123 +143,254 @@ h2 { margin: 0 0 36px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
   margin-bottom: 24px;
 }
 .trace {
-  display: grid; grid-template-columns: 1fr 1.2fr; gap: 36px; align-items: start;
+  display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start;
 }
-.trace p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.trace p { margin: 0; color: var(--muted); }
 .trace pre {
-  margin: 0; padding: 16px 18px; background: var(--surface);
-  border: 1px solid var(--line); font: 400 12.5px/1.65 var(--mono);
+  margin: 0; padding: 18px 20px; background: var(--dark);
+  border: 1px solid var(--line); border-radius: 14px; font: 400 14px/1.65 var(--mono);
   white-space: pre-wrap; color: var(--ink);
 }
 .hi { color: var(--signal); font-weight: 500; }
 .dim { color: var(--muted); }
 
-/* Kinetic ASCII T · A · P · E Step-Sequencer Band */
-.spec-row {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+/* T·A·P·E: copy on top, like the hero, with cartridges loading on the tape's plane behind it */
+.spec-title { margin-bottom: 18px; }
+.spec-lede { max-width: 64ch; }
+.spec-word { font: 500 18px/1.3 var(--sans); letter-spacing: -0.015em; color: var(--ink); margin-bottom: 8px; }
+#cart-canvas {
+  display: block; width: 100%; height: clamp(280px, 36vw, 460px);
+  /* cartridges arrive and leave through a soft top edge; the lane fades out at the bottom */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 84%, transparent);
 }
-.spec-col {
-  padding: 40px 24px 36px;
-  border-right: 1px solid var(--line);
-  transition: background 0.16s;
-  cursor: default;
-}
-.spec-col:last-child { border-right: 0; }
-.spec-col:hover { background: var(--surface); }
-.tape-glyph { display: block; width: 76px; height: 76px; margin-bottom: 20px; }
-.spec-word { font: 500 16px/1.3 var(--sans); letter-spacing: -0.015em; color: var(--ink); margin-bottom: 8px; }
-.spec-lbl { font: 400 12.5px/1.6 var(--mono); color: var(--muted); }
 
-/* Clean Deck Preview */
 .deck-img {
   display: block; width: 100%; height: auto;
-  border: 1px solid var(--line); border-radius: 6px;
+  border: 1px solid var(--line); border-radius: 20px;
 }
+.share { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 64px; }
+.share > div { border-top: 1px solid var(--line); padding-top: 16px; }
+.share p { margin: 0; color: var(--muted); }
 .footnote {
-  margin: 20px 0 0; font: 400 12px/1.6 var(--mono); color: var(--muted);
+  margin: 28px 0 0; font: 400 14px/1.6 var(--mono); color: var(--muted);
 }
 
-footer {
-  padding: 44px 0 56px; border-top: 1px solid var(--line);
-  font: 400 12px var(--mono); color: var(--muted);
+/* Vault: Scramble Text Reveal */
+[data-reveal-05] { visibility: hidden; }
+.no-gsap [data-reveal-05] { visibility: visible; }
+
+/* Vault: Scramble Button (ghost variant, project colors) */
+.button-03 { text-align: center; text-wrap: nowrap; position: relative; z-index: 1; }
+
+/* Vault: Footer 1 */
+[data-footer-1] {
+  --page-surface: #111112;
+  --footer-surface: #f5f5f2;
+  --surface-0: #f5f5f2;
+  --text-1: #111112;
+  --button-accent: #ff3b1d;
+  --button-accent-ink: #ffffff;
+  background: var(--footer-surface);
 }
-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+[data-footer-1] [data-footer-page] {
+  position: relative; z-index: 2; overflow: clip;
+  background: var(--page-surface);
+  transform-origin: 50% 100%; will-change: transform;
+}
+[data-footer-1] [data-footer] {
+  --gutter: 56px; --content-width: 1440px;
+  position: relative; z-index: 1; overflow: hidden;
+  color: var(--text-1); background: var(--footer-surface);
+}
+@media (max-width: 1024px) { [data-footer-1] [data-footer] { --gutter: 32px; } }
+@media (max-width: 600px) { [data-footer-1] [data-footer] { --gutter: 20px; } }
+[data-footer-1] [data-footer],
+[data-footer-1] [data-footer] *,
+[data-footer-1] [data-footer] *::before,
+[data-footer-1] [data-footer] *::after { box-sizing: border-box; }
+[data-footer-1] [data-footer] h2,
+[data-footer-1] [data-footer] ul { margin: 0; }
+[data-footer-1] [data-footer] ul { padding: 0; list-style: none; }
+[data-footer-1] [data-footer] a { color: inherit; text-decoration: none; }
+[data-footer-1] [data-footer] .frame {
+  max-width: calc(var(--content-width) + var(--gutter) * 2);
+  margin-inline: auto; padding: 72px var(--gutter) 224px;
+}
+@media (max-width: 1024px) { [data-footer-1] [data-footer] .frame { padding-bottom: 160px; } }
+@media (max-width: 600px) { [data-footer-1] [data-footer] .frame { padding-block: 56px 96px; } }
+[data-footer-1] [data-footer] .top {
+  display: grid; grid-template-columns: repeat(12, 1fr); align-items: start; gap: 40px 16px;
+}
+@media (max-width: 900px) { [data-footer-1] [data-footer] .top { row-gap: 64px; } }
+[data-footer-1] [data-footer] .cta {
+  grid-column: 1/8; display: flex; flex-direction: column; align-items: flex-start; gap: 28px;
+}
+@media (max-width: 900px) { [data-footer-1] [data-footer] .cta { grid-column: 1/-1; } }
+[data-footer-1] [data-footer] .cta h2 { font-size: 28px; line-height: 1.1; }
+@media (max-width: 1024px) { [data-footer-1] [data-footer] .cta h2 { font-size: 20px; } }
+[data-footer-1] .button {
+  --button-ease: cubic-bezier(0.68, -0.54, 0.27, 1.54);
+  --arrow-width: 62px;
+  position: relative; display: inline-flex; align-items: stretch; flex: none; height: 52px;
+  color: var(--surface-0); font-size: 17px; line-height: 1.35;
+  transition: scale 0.25s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+}
+[data-footer-1] .button::before { content: ""; position: absolute; inset: -20px; }
+[data-footer-1] .button .fill {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 100%; border-radius: 60px;
+  background: var(--text-1); pointer-events: none;
+}
+[data-footer-1] .button .label {
+  position: relative; left: 4px; display: flex; align-items: center;
+  padding: 0 24px; white-space: nowrap;
+}
+[data-footer-1] .button .arrow {
+  position: relative; z-index: 1; display: flex; flex: none; overflow: hidden;
+  width: var(--arrow-width); margin: 4px 4px 4px -4px; border-radius: 60px;
+  color: var(--button-accent-ink); background: var(--button-accent);
+}
+[data-footer-1] .button .icon {
+  position: relative; display: grid; place-items: center; width: 100%;
+  transition: transform 0.66s cubic-bezier(0.77, 0, 0.175, 1);
+}
+[data-footer-1] .button .icon.ghost {
+  position: absolute; top: 0; right: calc(100% + 12px); height: 100%;
+}
+@media (hover: hover) {
+  [data-footer-1] .button:hover .icon { transform: translateX(calc(100% + 12px)); }
+}
+[data-footer-1] .button:active {
+  scale: 0.98; transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+[data-footer-1] [data-footer] .menu {
+  --link-size: 28px; --small-link-size: 20px; --link-gap: 12px;
+  grid-column: 9/13; display: grid; grid-template-columns: 5fr 3fr; column-gap: 16px;
+}
+@media (max-width: 1279px) { [data-footer-1] [data-footer] .menu { --link-size: 26px; --small-link-size: 18px; } }
+@media (max-width: 1200px) { [data-footer-1] [data-footer] .menu { grid-column: 8/13; } }
+@media (max-width: 900px) { [data-footer-1] [data-footer] .menu { grid-column: 1/-1; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { [data-footer-1] [data-footer] .menu { --link-size: 24px; --small-link-size: 16px; } }
+[data-footer-1] [data-footer] .menu ul { justify-self: start; margin-block: calc(var(--link-gap) / -2); }
+@media (hover: hover) {
+  [data-footer-1] [data-footer] .menu ul:has(a:hover) a:not(:hover) span { opacity: 0.4; }
+}
+[data-footer-1] [data-footer] .menu a {
+  position: relative; display: block; padding-block: calc(var(--link-gap) / 2);
+  font-size: var(--link-size); line-height: 1.15;
+}
+[data-footer-1] [data-footer] .menu a::before {
+  content: ""; position: absolute; top: 50%; left: 0;
+  width: calc(var(--link-size) * 0.45); height: 2px; background: currentColor;
+  transform: translateY(-50%) scaleX(0); transform-origin: left center;
+  transition: transform 500ms cubic-bezier(0.19, 1, 0.22, 1);
+}
+[data-footer-1] [data-footer] .menu a span {
+  display: inline-block; border-radius: 2px;
+  transition: transform 500ms cubic-bezier(0.19, 1, 0.22, 1), opacity 200ms ease;
+}
+@media (hover: hover) {
+  [data-footer-1] [data-footer] .menu a:hover::before { transform: translateY(-50%) scaleX(1); }
+  [data-footer-1] [data-footer] .menu a:hover span { transform: translateX(calc(var(--link-size) * 0.7)); }
+}
+[data-footer-1] [data-footer] .menu a:focus-visible { outline: none; }
+[data-footer-1] [data-footer] .menu a:focus-visible::before { transform: translateY(-50%) scaleX(1); }
+[data-footer-1] [data-footer] .menu a:focus-visible span {
+  transform: translateX(calc(var(--link-size) * 0.7));
+  outline: 1px solid currentColor; outline-offset: 4px;
+}
+[data-footer-1] [data-footer] .menu .secondary a::before {
+  top: calc(50% + (var(--link-size) - var(--small-link-size)) * 0.36); height: 1px;
+}
+[data-footer-1] [data-footer] .menu .secondary a span { font-size: var(--small-link-size); line-height: 1; }
+[data-footer-1] [data-footer] .closing { padding-bottom: 40px; }
+@media (max-width: 1024px) { [data-footer-1] [data-footer] .closing { padding-bottom: 24px; } }
+@media (max-width: 600px) { [data-footer-1] [data-footer] .closing { padding-bottom: 16px; } }
+[data-footer-1] [data-footer] .marquee {
+  position: relative; display: block; overflow: hidden; padding-top: 0.06em;
+  font-size: 11vw; line-height: 0.9; white-space: nowrap; text-transform: uppercase;
+  user-select: none; -webkit-user-drag: none;
+}
+@media (max-width: 991px) { [data-footer-1] [data-footer] .marquee { font-size: 15vw; } }
+@media (max-width: 767px) { [data-footer-1] [data-footer] .marquee { font-size: 20vw; } }
+[data-footer-1] [data-footer] .marquee .track { display: flex; width: max-content; will-change: transform; }
+[data-footer-1] [data-footer] .marquee .copy {
+  display: flex; flex: none; align-items: center; gap: 0.24em; padding-right: 0.24em;
+}
+[data-footer-1] [data-footer] .marquee .mask { display: block; overflow: hidden; margin: -0.15em -0.06em; }
+[data-footer-1] [data-footer] .marquee .word { display: block; padding: 0.15em 0.06em; will-change: transform; }
 
 @media (max-width: 760px) {
-  .stops, .spec-row { grid-template-columns: 1fr 1fr; }
-  .spec-col { border-bottom: 1px solid var(--line); }
-  .spec-col:nth-child(2n) { border-right: 0; }
-  .trace { grid-template-columns: 1fr; gap: 16px; }
+  .stops { grid-template-columns: 1fr 1fr; }
+  .share { grid-template-columns: 1fr; gap: 24px; }
+  .trace { grid-template-columns: 1fr; gap: 28px; }
   #ascii-deck { height: 240px; }
+  .install { font-size: 14px; }
 }
 </style>
 </head>
 <body>
 
+<div data-footer-1>
+<div data-footer-page>
+
 <header>
-  <div class="wrap topbar">
+  <div class="wrap">
     <a href="#" class="brand">
       <div class="logo" aria-hidden="true">◉<b>━</b>◉</div>
       <span>TAPE</span>
     </a>
-    <nav class="nav">
-      <a href="#seek">seek</a>
-      <a href="#deck">deck</a>
-      <a href="../README.md">github</a>
-    </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
+<div class="wrap">
   <section class="hero">
-    <h1>Git synchronizes code.<br>TAPE synchronizes what your agents know.</h1>
-    <p class="lede">Live, shared temporal memory across Claude Code, Codex, Antigravity, OpenCode, and Hermes. One agent learns something through real work; another benefits moments later—even when nothing made it into Git.</p>
-
-    <div class="unit">
-      <canvas id="ascii-deck" aria-label="Animated ASCII dual-reel cassette"></canvas>
-      <div class="unit-bar">
-        <div class="controls" role="group" aria-label="Transport">
-          <button class="tbtn" data-t="rew" aria-pressed="false">◀◀ rew</button>
-          <button class="tbtn" data-t="play" aria-pressed="true">▶ play</button>
-          <button class="tbtn" data-t="pause" aria-pressed="false">❚❚ pause</button>
-          <button class="tbtn rec" data-t="rec" aria-pressed="false">● rec</button>
-        </div>
-        <div class="readout"><b>hook</b><span id="readout">codex proposed 4s → 8s · reverted tuesday in claude code</span></div>
+    <h1 data-reveal-05>Git synchronizes code.<br>TAPE synchronizes what your agents know.</h1>
+    <p class="lede">Shared memory for AI coding agents, across your machines, your team and your open-source contributors. What one agent learns through real work reaches the next one moments later, even when nothing made it into Git.</p>
+    <div class="cta-row">
+      <div class="install">
+        <span id="installCmd">python -m pip install . &amp;&amp; tape init</span>
+        <button id="copyBtn" class="button-03 ghost" data-btn-03 type="button">copy</button>
       </div>
-    </div>
-
-    <div class="install">
-      <span>python -m pip install . &amp;&amp; tape init</span>
-      <button id="copyBtn" type="button">copy</button>
+      <a class="button" href="../README.md">
+        <span class="fill" aria-hidden="true"></span>
+        <span class="label">View on GitHub</span>
+        <span class="arrow" aria-hidden="true">
+          <span class="icon"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h11.5M7.5 2l5 5-5 5" /></svg></span>
+          <span class="icon ghost"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h11.5M7.5 2l5 5-5 5" /></svg></span>
+        </span>
+      </a>
     </div>
   </section>
+</div>
 
-  <div class="spec-row" aria-label="What TAPE stands for">
-    <div class="spec-col">
-      <canvas class="tape-glyph" data-letter="T" aria-hidden="true"></canvas>
-      <div class="spec-word">Temporal</div>
-      <div class="spec-lbl">Chronology, conditions, corrections, and reverted experiments.</div>
+<div class="stage"><canvas id="ascii-deck" aria-label="Animated multitrack tape: one track per agent moving past a playhead"></canvas></div>
+
+<div class="wrap">
+  <div class="unit-bar">
+    <div class="controls" role="group" aria-label="Transport">
+      <button class="tbtn" data-t="rew" aria-pressed="false">◀◀ rew</button>
+      <button class="tbtn" data-t="play" aria-pressed="true">▶ play</button>
+      <button class="tbtn" data-t="pause" aria-pressed="false">❚❚ pause</button>
+      <button class="tbtn rec" data-t="rec" aria-pressed="false">● rec</button>
     </div>
-    <div class="spec-col">
-      <canvas class="tape-glyph" data-letter="A" aria-hidden="true"></canvas>
-      <div class="spec-word">Agent</div>
-      <div class="spec-lbl">Claude Code, Codex, Antigravity, OpenCode, and Hermes.</div>
-    </div>
-    <div class="spec-col">
-      <canvas class="tape-glyph" data-letter="P" aria-hidden="true"></canvas>
-      <div class="spec-word">Persistence</div>
-      <div class="spec-lbl">Portable .cart cartridges on local SQLite + Zstandard.</div>
-    </div>
-    <div class="spec-col">
-      <canvas class="tape-glyph" data-letter="E" aria-hidden="true"></canvas>
-      <div class="spec-word">Engine</div>
-      <div class="spec-lbl">Encrypted live subscriptions and quiet proactive recall.</div>
-    </div>
+    <div class="readout"><b>hook</b><span id="readout">codex proposed 4s → 8s · reverted tuesday in claude code</span></div>
   </div>
+</div>
 
-  <section class="section" id="seek" style="border-top:0">
-    <h2>What you decided, and when you changed your mind.</h2>
+<div class="sheet">
+<div class="wrap">
+  <h2 class="spec-title" data-reveal-05 data-scroll="top 97%">Temporal Agent Persistence Engine.</h2>
+  <p class="lede spec-lede">TAPE keeps the chronology of your work, including conditions, corrections and reverted experiments, across Claude Code, Codex, Antigravity, OpenCode, and Hermes. It lives in portable .cart cartridges on local SQLite + Zstandard that you can carry to another machine or hand to a teammate. Encrypted live subscriptions, signed releases and quiet proactive recall keep every agent current.</p>
+</div>
+
+<div class="stage"><canvas id="cart-canvas" aria-hidden="true"></canvas></div>
+
+<div class="wrap">
+  <section class="section" id="seek">
+    <h2 data-reveal-05 data-scroll="top 97%">What your team decided, and when it changed its mind.</h2>
 
     <div class="stops" role="group" aria-label="Timeline stops">
       <button class="stop" data-idx="0" aria-pressed="false">mon · opencode<b>keep 4s timeout</b></button>
@@ -264,21 +406,88 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <pre id="scCode"></pre>
     </div>
   </section>
+</div>
+</div>
 
+<div class="wrap">
   <section class="section" id="deck">
-    <h2>Subscribe, share, and revoke live project cartridges.</h2>
+    <h2 data-reveal-05 data-scroll="top 97%">Share what your agents learn, with exactly who you choose.</h2>
+    <div class="share">
+      <div><div class="spec-word">Across your machines</div><p>Take your private tape to another machine, or pair two of them over SSH. Transcripts stay where they were recorded.</p></div>
+      <div><div class="spec-word">Across your team</div><p>Invite a teammate to a live project stream by link. You choose what it carries, and you can revoke access from Deck.</p></div>
+      <div><div class="spec-word">Across open source</div><p>Publish signed releases of reviewed findings, so a contributor’s agent starts from what maintainers already learned.</p></div>
+    </div>
     <img class="deck-img" src="deck-conversations.png" alt="TAPE Deck showing conversations across Claude Code and Codex">
-    <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams.</p>
+    <p class="footnote">portable .cart storage (sqlite + zstandard + mcp). private by default; explicit consent, encryption, secret redaction and project isolation on shared streams. live subscriptions are experimental.</p>
   </section>
+</div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>TAPE · Temporal Agent Persistence Engine · Apache 2.0</span>
-    <span>zero cloud account required</span>
+</div>
+
+<footer data-footer>
+  <div class="frame" data-footer-frame>
+    <div class="top" data-depth="1">
+      <div class="cta">
+        <h2>One memory for every machine, teammate and contributor.<br>No TAPE account required.</h2>
+        <a class="button" href="../README.md">
+          <span class="fill" aria-hidden="true"></span>
+          <span class="label">View on GitHub</span>
+          <span class="arrow" aria-hidden="true">
+            <span class="icon"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h11.5M7.5 2l5 5-5 5" /></svg></span>
+            <span class="icon ghost"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 7h11.5M7.5 2l5 5-5 5" /></svg></span>
+          </span>
+        </a>
+      </div>
+      <nav class="menu" aria-label="Footer">
+        <ul>
+          <li><a href="#seek"><span>Seek</span></a></li>
+          <li><a href="#deck"><span>Deck</span></a></li>
+          <li><a href="../README.md"><span>GitHub</span></a></li>
+        </ul>
+        <ul class="secondary">
+          <li><a href="../LICENSE"><span>Apache 2.0</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="closing" data-depth="0.45">
+    <a class="marquee" href="../README.md" aria-label="TAPE, Temporal Agent Persistence Engine" draggable="false" data-marquee>
+      <span class="track" aria-hidden="true" data-marquee-track>
+          <span class="copy" data-marquee-copy>
+            <span class="mask"><span class="word" data-marquee-word>Temporal</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Agent</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Persistence</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Engine</span></span>
+          </span>
+          <span class="copy" data-marquee-copy>
+            <span class="mask"><span class="word" data-marquee-word>Temporal</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Agent</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Persistence</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Engine</span></span>
+          </span>
+          <span class="copy" data-marquee-copy>
+            <span class="mask"><span class="word" data-marquee-word>Temporal</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Agent</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Persistence</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Engine</span></span>
+          </span>
+          <span class="copy" data-marquee-copy>
+            <span class="mask"><span class="word" data-marquee-word>Temporal</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Agent</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Persistence</span></span>
+            <span class="mask"><span class="word" data-marquee-word>Engine</span></span>
+          </span>
+      </span>
+    </a>
   </div>
 </footer>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
 <script src="ascii.js"></script>
 <script>
 const READOUTS = {
@@ -304,17 +513,17 @@ const STOPS = [
   },
   {
     pos: 0.52,
-    desc: 'Slow connections improved, but dropped-connection retries doubled. Reverted before commit—normally lost forever to Git.',
+    desc: 'Slow connections improved, but dropped-connection retries doubled. Reverted before commit, so normally lost forever to Git.',
     code: `<span class="dim">claude code · turns 3 &amp; 5</span>\n<span class="hi">try</span>    timeout 4.0s → 8.0s\n<span class="hi">user</span>   "retries doubled on dropped connections. revert."\ntape   saved local reversal · git restore checkout/retry.py`
   },
   {
     pos: 0.72,
-    desc: 'A fresh Codex session proposes the exact same 4s → 8s edit. The pre-edit hook quietly injects 70 tokens before the edit runs.',
-    code: `<span class="dim">pre-edit hook · 0 bytes on non-matches</span>\ncodex  i’ll raise the timeout to eight seconds.\n<span class="hi">tape</span>   tried tuesday in claude code. retries doubled. reverted.\ncodex  keeping 4s — testing backoff instead.`
+    desc: 'A teammate’s Codex session, on another machine, proposes the exact same 4s → 8s edit. The pre-edit hook quietly injects 70 tokens before the edit runs.',
+    code: `<span class="dim">pre-edit hook · 0 bytes on non-matches</span>\ncodex  i’ll raise the timeout to eight seconds.\n<span class="hi">tape</span>   tried tuesday in claude code. retries doubled. reverted.\ncodex  keeping 4s. testing backoff instead.`
   },
   {
     pos: 0.88,
-    desc: 'Subscribe a teammate’s Deck to a live encrypted project .cart stream. One agent’s verified discovery reaches another moments later—no cloud required.',
+    desc: 'Subscribe a teammate’s Deck to a live encrypted project .cart stream. One agent’s verified discovery reaches another moments later, with no cloud required.',
     code: `<span class="dim">project.cart · live subscription · ed25519</span>\nsync   +1 finding: "keep 4s timeout until backoff ships"\n<span class="hi">delta</span>  3,841 bytes (incremental · offline catch-up)\npriv   curated mode · encrypted · revocable in deck`
   }
 ];
@@ -343,12 +552,400 @@ wave.addEventListener('pointerdown', (e) => { dragging = true; scrubAt(e); });
 window.addEventListener('pointermove', (e) => { if (dragging) scrubAt(e); });
 window.addEventListener('pointerup', () => { dragging = false; });
 
-document.getElementById('copyBtn').onclick = async (e) => {
-  const btn = e.target;
-  try { await navigator.clipboard.writeText('python -m pip install . && tape init'); btn.textContent = 'copied'; }
-  catch { btn.textContent = 'copy'; }
-  setTimeout(() => btn.textContent = 'copy', 1600);
+// The copy button's letters belong to the scramble effect, so feedback goes in the command line.
+const INSTALL_CMD = 'python -m pip install . && tape init';
+document.getElementById('copyBtn').onclick = async () => {
+  const cmd = document.getElementById('installCmd');
+  try { await navigator.clipboard.writeText(INSTALL_CMD); cmd.textContent = 'copied to clipboard'; }
+  catch { return; }
+  setTimeout(() => { cmd.textContent = INSTALL_CMD; }, 1600);
 };
+
+// ---- Details Vault components (need GSAP + Lenis from the CDN; page stays readable without them) ----
+if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.Lenis) {
+  document.documentElement.classList.add('no-gsap');
+} else {
+  gsap.registerPlugin(SplitText, ScrollTrigger);
+
+  // Vault: Scramble Text Reveal
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function textReveal05(scope = document, delay = 0, { ignoreManual = false } = {}) {
+    const CONFIG = {
+      duration: 0.6,
+      shuffles: 8,
+      scrollStart: "top 85%",
+      scrubStart: "top 90%",
+      scrubEnd: "top 50%",
+      once: false,
+      markers: false,
+    };
+
+    const allEls = scope.querySelectorAll("[data-reveal-05]");
+    const autoEls = ignoreManual ? [...allEls] : [...allEls].filter((el) => !el.hasAttribute("data-manual"));
+
+    gsap.set(autoEls, { visibility: "visible" });
+
+    allEls.forEach((el) => {
+      if (!ignoreManual && el.hasAttribute("data-manual")) {
+        SplitText.create(el, { type: "chars, words", charsClass: "char", wordsClass: "word", autoSplit: true });
+        return;
+      }
+
+      const scrollMode = el.getAttribute("data-scroll");
+      const useScroll = el.hasAttribute("data-scroll");
+      const useScrub = scrollMode === "scrub";
+
+      SplitText.create(el, {
+        type: "chars, words",
+        charsClass: "char",
+        wordsClass: "word",
+        autoSplit: true,
+        onSplit(instance) {
+          const durationVal = parseFloat(el.dataset.duration);
+          const delayVal = parseFloat(el.dataset.delay);
+          const shufflesVal = parseInt(el.dataset.shuffles, 10);
+
+          const duration = Number.isNaN(durationVal) ? CONFIG.duration : durationVal;
+          const elDelay = Number.isNaN(delayVal) ? 0 : delayVal;
+          const shuffles = Number.isNaN(shufflesVal) ? CONFIG.shuffles : shufflesVal;
+          const once = el.hasAttribute("data-once") ? el.getAttribute("data-once") !== "false" : CONFIG.once;
+          const totalSteps = shuffles + 1;
+
+          const wordData = instance.words.map((wordEl) => {
+            const charEls = [...wordEl.querySelectorAll(".char")];
+            const originals = charEls.map((c) => c.textContent);
+            const states = [];
+            for (let s = 0; s < shuffles; s++) {
+              states.push(shuffleArray([...originals]));
+            }
+            states.push([...originals]);
+            return { charEls, states };
+          });
+
+          wordData.forEach(({ charEls, states }) => {
+            charEls.forEach((c, i) => (c.textContent = states[0][i]));
+          });
+
+          const proxy = { progress: 0 };
+          let lastStep = 0;
+
+          function applyStep(step) {
+            if (step === lastStep) return;
+            lastStep = step;
+            wordData.forEach(({ charEls, states }) => {
+              charEls.forEach((c, i) => (c.textContent = states[step][i]));
+            });
+          }
+
+          const tweenVars = {
+            progress: 1,
+            duration,
+            ease: "none",
+            delay: useScroll ? elDelay : elDelay + delay,
+            onUpdate() {
+              applyStep(Math.min(Math.floor(proxy.progress * totalSteps), totalSteps - 1));
+            },
+            onComplete() {
+              applyStep(totalSteps - 1);
+            },
+          };
+
+          if (useScrub) {
+            tweenVars.scrollTrigger = {
+              trigger: el,
+              start: CONFIG.scrubStart,
+              end: CONFIG.scrubEnd,
+              scrub: true,
+              markers: CONFIG.markers,
+              ...(once && { onLeave: (self) => self.kill(false) }),
+            };
+          } else if (useScroll) {
+            const start = scrollMode || CONFIG.scrollStart;
+            tweenVars.scrollTrigger = {
+              trigger: el,
+              start: `clamp(${start})`,
+              markers: CONFIG.markers,
+              ...(once ? { once: true } : { toggleActions: "play none none reverse" }),
+            };
+          }
+
+          return gsap.to(proxy, tweenVars);
+        },
+      });
+    });
+  }
+
+  // Vault: Scramble Button
+  function button03(scope = document) {
+    const scrambleOpacity = 0.2;
+    const scrambleStagger = 0.022;
+    const revealStagger = 0.03;
+    const fadeDuration = 0.22;
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    scope.querySelectorAll("[data-btn-03]").forEach((btn) => {
+      const originalText = btn.textContent;
+      btn.style.width = btn.offsetWidth + "px";
+
+      const chars = [...originalText];
+      const letterIndices = [];
+      const letters = [];
+      chars.forEach((ch, i) => {
+        if (ch !== " ") {
+          letterIndices.push(i);
+          letters.push(ch);
+        }
+      });
+
+      const spans = chars.map((ch) => {
+        const span = document.createElement("span");
+        span.textContent = ch;
+        return span;
+      });
+      btn.textContent = "";
+      spans.forEach((s) => btn.appendChild(s));
+
+      let tween;
+      const n = letters.length;
+      const letterSpans = letterIndices.map((ci) => spans[ci]);
+      const btnStyle = getComputedStyle(btn);
+      const originalColor = btnStyle.color;
+      const accentVar = btnStyle.getPropertyValue("--btn-accent").trim();
+      const colorVar = btnStyle.getPropertyValue("--btn-color").trim();
+      const useColorMode = !!(accentVar || colorVar);
+      const scrambleAccent = accentVar || colorVar;
+      const scrambleColor = colorVar || accentVar;
+
+      function scramble() {
+        if (tween) tween.kill();
+
+        const revealPhaseStart = 2 * fadeDuration;
+
+        const tl = gsap.timeline({
+          onUpdate() {
+            const t = tl.time();
+            const scramblingLetters = [];
+            const scramblingCIs = [];
+
+            for (let li = 0; li < n; li++) {
+              const ci = letterIndices[li];
+              const sStart = li * scrambleStagger;
+              const rStart = revealPhaseStart + li * revealStagger;
+
+              if (t >= sStart && t < rStart) {
+                scramblingLetters.push(letters[li]);
+                scramblingCIs.push(ci);
+              } else {
+                spans[ci].textContent = chars[ci];
+              }
+            }
+
+            const shuffled = shuffle([...scramblingLetters]);
+            for (let i = 0; i < scramblingCIs.length; i++) {
+              spans[scramblingCIs[i]].textContent = shuffled[i];
+            }
+          },
+          onComplete() {
+            for (let i = 0; i < chars.length; i++) {
+              spans[i].textContent = chars[i];
+              gsap.set(spans[i], {
+                clearProps: "opacity,color",
+              });
+            }
+          },
+        });
+
+        const fadeInProps = useColorMode
+          ? { color: originalColor, clearProps: "color" }
+          : { opacity: 1, clearProps: "color" };
+
+        if (useColorMode) {
+          tl.to(letterSpans, {
+            color: scrambleAccent,
+            duration: fadeDuration,
+            stagger: scrambleStagger,
+            ease: "power2.out",
+          }, 0);
+
+          tl.to(letterSpans, {
+            color: scrambleColor,
+            duration: fadeDuration,
+            stagger: scrambleStagger,
+            ease: "power2.out",
+          }, fadeDuration);
+        } else {
+          tl.to(letterSpans, {
+            opacity: scrambleOpacity,
+            duration: fadeDuration,
+            stagger: scrambleStagger,
+            ease: "power2.out",
+          }, 0);
+        }
+
+        tl.to(letterSpans, {
+          ...fadeInProps,
+          duration: fadeDuration,
+          stagger: revealStagger,
+          ease: "power2.out",
+        }, useColorMode ? revealPhaseStart : fadeDuration);
+
+        tween = tl;
+      }
+
+      btn.addEventListener("mouseenter", scramble);
+      btn.addEventListener("touchstart", scramble, { passive: true });
+    });
+  }
+
+  // Vault: Footer 1
+  function depthFooter(scope = document) {
+    const root = scope.querySelector("[data-footer-1]");
+    const page = root?.querySelector("[data-footer-page]");
+    const footer = root?.querySelector("[data-footer]");
+    if (!page || !footer || root.hasAttribute("data-ready")) return;
+    root.setAttribute("data-ready", "");
+
+    const frame = footer.querySelector("[data-footer-frame]");
+    const bands = gsap.utils.toArray("[data-depth]", footer);
+    const marquee = footer.querySelector("[data-marquee]");
+    const track = marquee.querySelector("[data-marquee-track]");
+    const copy = track.querySelector("[data-marquee-copy]");
+    const words = gsap.utils.toArray("[data-marquee-word]", marquee);
+    const wordsPerCopy = copy.querySelectorAll("[data-marquee-word]").length;
+    const listeners = new AbortController();
+
+    // Smooth scrolling, stepped by GSAP's ticker so the scroll-linked motion stays in step.
+    // anchors: true keeps the #seek / #deck links working under Lenis.
+    const lenis = new Lenis({ anchors: true });
+    const tick = (time) => lenis.raf(time * 1000);
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Scroll distance of the effect, capped so the page above is still on screen when it ends.
+    const range = () => Math.min(footer.offsetHeight, window.innerHeight * 0.9);
+
+    // The page above shrinks to the width of the footer's content.
+    const inset = () => {
+      const gutter = parseFloat(getComputedStyle(frame).paddingLeft);
+      return (page.offsetWidth - gutter * 2) / page.offsetWidth;
+    };
+
+    let exit;
+    const effects = gsap.context(() => {
+      exit = gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: footer,
+            start: "top bottom",
+            end: () => `+=${range()}`,
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+        .fromTo(
+          page,
+          { scale: 1, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+          { scale: inset, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+          0,
+        )
+        .fromTo(bands, { y: (index, band) => -footer.offsetHeight * 0.3 * Number(band.dataset.depth) }, { y: 0 }, 0);
+
+      // The giant words rise out of their masks once the footer is a third of the way in.
+      gsap.set(words, { yPercent: 110 });
+      ScrollTrigger.create({
+        trigger: footer,
+        start: () => `top bottom-=${Math.round(range() * 0.3)}`,
+        onEnter: () =>
+          gsap.to(words, {
+            yPercent: 0,
+            duration: 1.3,
+            ease: "power3.out",
+            delay: (index) => (index % wordsPerCopy) * 0.06,
+            overwrite: true,
+          }),
+        onLeaveBack: () => gsap.to(words, { yPercent: 110, duration: 0.6, ease: "power3.in", overwrite: true }),
+      });
+    });
+
+    // The line drifts left on its own, and scrolling pushes it: faster when you scroll
+    // down, backwards when you scroll up. Pointing at it slows the drift to a crawl.
+    const place = gsap.quickSetter(track, "x", "px");
+    let width = copy.offsetWidth;
+    let x = 0;
+    let push = 0;
+    let pace = 1;
+    let calm = 1;
+
+    const drift = (time, delta) => {
+      if (!width) return;
+      const seconds = Math.min(delta, 100) / 1000;
+      const ease = 1 - Math.exp(-seconds * 5);
+      const scroll = gsap.utils.clamp(-3000, 3000, exit.scrollTrigger.getVelocity());
+      push += (scroll * 0.4 - push) * ease;
+      pace += (calm - pace) * ease;
+      x = gsap.utils.wrap(-width, 0, x - ((width / 20) * pace + push) * seconds);
+      place(x);
+    };
+    gsap.ticker.add(drift);
+
+    marquee.addEventListener(
+      "pointerenter",
+      (event) => {
+        if (event.pointerType === "mouse") calm = 0.15;
+      },
+      { signal: listeners.signal },
+    );
+    marquee.addEventListener(
+      "pointerleave",
+      () => {
+        calm = 1;
+      },
+      { signal: listeners.signal },
+    );
+
+    // One copy of the phrase is the loop length. It changes with the screen and the fonts.
+    const observer = new ResizeObserver(() => {
+      width = copy.offsetWidth;
+    });
+    observer.observe(copy);
+
+    // The footer's height sets the scroll distances, and it settles once the fonts have loaded.
+    document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+    return () => {
+      gsap.ticker.remove(tick);
+      gsap.ticker.remove(drift);
+      lenis.destroy();
+      listeners.abort();
+      observer.disconnect();
+      effects.revert();
+      gsap.set(track, { clearProps: "transform" });
+      root.removeAttribute("data-ready");
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    button03();
+    depthFooter();
+    document.fonts.ready.then(() => textReveal05());
+  });
+}
 </script>
 </body>
 </html>
