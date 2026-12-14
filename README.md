@@ -2,42 +2,39 @@
 
 **Git syncs code. TAPE syncs what your agents know.**
 
-Your agent starts where your teammate’s left off—picking up promising experiments, skipping reverted dead ends, and checking what actually happened across sessions, machines, and tools, even when none of it made it into Git.
+Live shared context for coding agents. Your agent starts where your teammate’s left off: picking up promising experiments, skipping reverted dead ends, and checking what actually happened across sessions, machines, and tools, even when none of it made it into Git.
 
 [tape.page](https://tape.page) · [Quickstart](#quickstart) · [Supported agents](#which-agents-can-use-it) · [Privacy](#what-leaves-your-machine) · [Evidence](#what-have-we-measured)
 
 ---
 
-## Pick up what worked. Skip what didn’t.
+## Claude can pick up where Codex left off
 
-```text
-# Pick up a promising unmerged spike
-you         Can we speed up the sync?
-tape        Julia’s agent prototyped a delta cache yesterday (4.1s → 1.3s).
-            Not merged yet — batching edge cases were still open.
-your agent  Starting from her approach and picking up the batching cases.
+Codex tried an eight-second timeout. The deadline test failed, so the change
+was reversed. Days later, you ask Claude to give it another go.
 
-# Skip a reverted dead end
-your agent  I changed the timeout to eight seconds.
-tape        Julia’s agent reverted that change Tuesday. Retries doubled on slow connections.
-your agent  Restoring four seconds. I’ll test backoff instead.
-```
+With **full history** enabled, TAPE can recognize a proposed edit even when
+the prompt gives no details. Claude gets a reference to the old turn and can
+read it before deciding whether to proceed. You don't have to ask it to
+search. [How matching and permissions work](docs/PERSONAL.md#before-another-agent-repeats-the-work)
 
-*Illustrative handoffs ([tests/test_auto_attempts.py](tests/test_auto_attempts.py)). Automatic capture reports supported checks, timings and reversals; human notes supply open questions and merge status. [See live two-Mac benchmark](results/live-handoff.md) and [replay limits](#would-tape-have-spoken-up).*
+For teammates, [TAPE Drive](docs/SUBSCRIPTIONS.md) can share measurements,
+reversals and corrected decisions across machines. You choose what leaves
+your project.
 
 ## Why not just `AGENTS.md`?
 
-Keep `AGENTS.md` (or `CLAUDE.md`) for **static rules you write by hand**—style guides, test commands, and repo conventions.
+Keep `AGENTS.md` (or `CLAUDE.md`) for **static rules you write by hand**: style guides, test commands, and repo conventions.
 
-**TAPE** records **what actually happened** across sessions, agents, and teammates: reverted experiments, changed minds, pinned CI runs, and partial spikes nobody ever stops to document.
+**TAPE** gives your team **live shared context** of what actually happened across sessions, agents, and teammates: reverted experiments, changed minds, pinned CI runs, and partial spikes nobody ever stops to document.
 
-- **Capture** — Automatically records supported project checks (`pytest`, `unittest`, PlatformIO) and attempted changes. Full local conversation backup is opt-in (`--full-history`).
-- **Seek** — Ask *“What did we know on Tuesday?”* or *“What did I say after the second timeout?”* [Follow the timeline](docs/PERSONAL.md#what-happened-before-and-after-a-particular-attempt) across agents and cite the original turns.
-- **Share** — Move your private `.cart` cartridge across your own machines, invite teammates to a [live encrypted TAPE Drive stream](docs/SUBSCRIPTIONS.md), or publish [signed releases](docs/REVIEW.md).
+- **Capture:** Automatically records supported project checks (`pytest`, `unittest`, PlatformIO) and attempted changes. Full local conversation backup is opt-in (`--full-history`).
+- **Seek:** Ask *“What did we know on Tuesday?”* or *“What did I say after the second timeout?”* [Follow the timeline](docs/PERSONAL.md#what-happened-before-and-after-a-particular-attempt) across agents and cite the original turns.
+- **Share:** Move your private `.cart` cartridge across your own machines, invite teammates to a [live encrypted TAPE Drive stream](docs/SUBSCRIPTIONS.md), or publish [signed releases](docs/REVIEW.md).
 
 ## Quickstart
 
-Requires Python 3.11+ on macOS or Linux.
+Requires Python 3.11+ on macOS or Linux. The new automatic cross-agent references are in this checkout and postdate PyPI 0.1.0.
 
 ```sh
 pipx install tape-drive
@@ -49,7 +46,7 @@ tape init
 
 1. Review detected clients and project directory (`tape init --dry-run` to preview). Choose **Personal** or **Team**.
 2. Opt into **full history** if you want local transcript backup and cross-agent conversation search. **TAPE Deck** opens in your browser.
-3. Restart connected clients and ask a fresh agent: *“What did we try last time? Show me what happened before and after the change.”*
+3. Restart connected clients so they pick up the hooks and read tools. Work as usual.
 
 <p align="center">
   <img src="docs/deck-conversations.png" width="920" alt="TAPE Deck showing six sample conversations across Claude Code and Codex and the original retry timeout discussion">
@@ -88,7 +85,7 @@ Hosts can [verify and display sources](docs/CITATIONS.md) beside every answer. T
 Everything is **private by default**. No TAPE cloud account is required.
 
 - **Local backup (opt-in):** `tape init --full-history` stores raw supported conversations in `~/.tape-private/history.cart`. Keep it out of Git. [Backup and controls](docs/PERSONAL.md#backup-and-fidelity)
-- **Connected local agents:** Can call `personal_search`, `personal_seek`, and `page_read` on registered projects. Common credentials are masked by default (`--no-redact` opt-out for trusted private clients). Redaction can miss secrets.
+- **Connected local agents:** Can call `personal_search`, `personal_seek`, and `page_read` on registered projects and any discoveries you explicitly authorize. Common credentials are masked by default (`--no-redact` opt-out for trusted private clients). Redaction can miss secrets.
 - **Your other machines:** [Optional SSH pairing](docs/PERSONAL.md#pair-a-project) syncs project reports and approved topics; raw transcripts stay where recorded.
 - **Direct export:** [Share & export](docs/DECK.md#share-conversations) creates a masked copy (offline HTML, text, or searchable `.cart`) for review before sending.
 - **Live subscriptions (experimental):** [TAPE Drive](docs/SUBSCRIPTIONS.md) syncs invited devices over encrypted incremental transfers in **Curated**, **Automatic**, or **Conversations** mode; access can be revoked from Deck.
@@ -96,27 +93,15 @@ Everything is **private by default**. No TAPE cloud account is required.
 
 ## What have we measured?
 
-| Task | Measured result |
-| --- | --- |
-| [Local history capture](results/personal-archive.md) | **73,273 turns** imported and SHA-256 verified across Claude Code, Codex, Hermes, and Antigravity (0 scan errors). |
-| [Pinned dependency CI lookup](results/ci-pins.md) | **35/35** SDK lookups matched the exact pinned revision across five checkouts (latest green run was wrong 35/35 times). |
-| [Portable private handoff](results/portable-handoff.md) | Two fresh MCP profiles preserved **61,759** original turns, appended two notes, and rechecked six citations. |
-| [Two-Mac live handoff](results/live-handoff.md) | Drive cited **2/5** prior results vs 0/5 for Raw and static AGENTS.md. No alerts on 5 controls. Actions matched static guidance throughout. |
-| [Two-Mac live Drive handoff](results/live-handoff.md) | **63 ms** median Atlas → Studio sync (`101 ms` p95), **0/5** false alarms on controls (0 injected bytes), **2/5** automatic hook hits (`cache` + `restore`, ~64 tokens). |
+| Live handoff | Evidence cited | Unrelated edits interrupted |
+| --- | --- | --- |
+| [Claude Sonnet 5.5 on Atlas and Studio](results/live-handoff.md) | **5/5** with TAPE Drive, **0/5** with either no history or static `AGENTS.md` | **0/5** in all three arms |
 
-## Would TAPE have spoken up?
+One owner, two Macs, ten scripted tasks used during development. Only Drive had
+the unpublished facts. Claude changed its action on four of five handoffs.
+[Inspect every prompt, reply, lookup and transfer](results/live-handoff.json).
 
-We [replayed real edit proposals](results/reverted-edits.md) against earlier history. A repeat meant proposing the same change after a confirmed reversal.
-
-| Machine | Edits | Caught | Wrong alerts | Missed |
-| --- | ---: | ---: | ---: | ---: |
-| Atlas | 109 | 0 | 1 | 0 |
-| Studio | 718 | 2 | 1 | 0 |
-| **Total** | **827** | **2** | **2** | **0** |
-
-Two of four warnings matched (both single-line repeats within Claude Code sessions tuned on these histories). No direct Codex edit qualified, so cross-agent edit-warning reliability remains unproven.
-
-[Reproduce a coding handoff](docs/CODING_REPLAY.md) · [Python SDK & architecture](docs/SPEC.md)
+[Python SDK and architecture](docs/SPEC.md)
 
 ## Development
 

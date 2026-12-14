@@ -67,6 +67,10 @@ def _lookup(home, event, deliver):
         return
     projects = catalog.projects(home)
     root = _checkout(Path(event.get("cwd", "")), set(projects.values()))
+    if root is None:
+        return
+    client = "claude-code" if caller == "claude" else caller
+    projects = tr.read_projects(home, client, raw=clients[client] is True)
     scopes = [key for key, val in projects.items() if val == root]
     if len(scopes) != 1 or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,64}", scopes[0]):
         return

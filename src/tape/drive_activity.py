@@ -34,6 +34,7 @@ OUTCOMES = {
 def _observations(node, p):
     root = p["root"]
     previous = {}
+    reports = {}
     for row in machines.local_rows(node.home, p["scope"]):
         source = row["source"]
         state = row["state"]
@@ -51,6 +52,10 @@ def _observations(node, p):
                     p["id"], ["check", previous[key]]
                 )
             previous[key] = source
+            if state["result"] == "failed":
+                identity = (source["agent"], source["timestamp"], source["turn"])
+                # Ambiguous tool results must not be attributed to an edit.
+                reports[identity] = source if identity not in reports else None
         yield {
             "conditions": links,
             "kind": "check",
@@ -82,6 +87,11 @@ def _observations(node, p):
             key = (evidence["session"], edit, card["agent"], tags["file"])
             if card["outcome"] == "failed_check" and evidence["kind"] == "check":
                 failures[key] = (evidence["turn"], projection["source"])
+                report = reports.get(
+                    (card["agent"], card["timestamp"], evidence["turn"])
+                )
+                if report and len(tags) < 12:
+                    tags["check_source"] = node.source_id(p["id"], ["check", report])
             elif card["outcome"] == "reverted" and key in failures:
                 turn, source = failures[key]
                 if turn < evidence["turn"]:
@@ -298,7 +308,38 @@ def timeline(node, stream, *, after=0, limit=20, query="", as_of=None):
         }
 
 
-def read(home, scope, stream="", **args):
+def _thread(node, stream, sequence, cutoff):
+    """Pin a timeline head and follow only explicit supersession edges."""
+    require(type(sequence) is int and sequence > 0)
+    events = []
+    for _ in range(12):
+        page = timeline(node, stream, after=sequence - 1, limit=1, as_of=cutoff)
+        cutoff = page["as_of"]
+        require(len(page["events"]) == 1)
+        item = page["events"][0]
+        require(item["kind"] == "finding" and item["sequence"] == sequence)
+        row = {
+            k: item[k]
+            for k in (
+                "sequence",
+                "basis",
+                "observed",
+                "conditions",
+                "supersedes_sequence",
+                "superseded_by",
+            )
+        }
+        row["author"] = item["author"][:12]
+        row["text"] = item["text"][:512]
+        row["truncated"] = len(item["text"]) > 512
+        events.append(row)
+        sequence = item["supersedes_sequence"]
+        if sequence is None:
+            break
+    return {"stream": stream, "as_of": cutoff, "events": events, "earlier": sequence}
+
+
+def read(home, scope, stream="", *, thread=None, **args):
     require((home / "subscriptions" / "streams.sqlite").is_file())
     node = Node(home)
     with node.db() as db:
@@ -317,6 +358,9 @@ def read(home, scope, stream="", **args):
                     continue
                 streams.append(dict(r))
             return {"streams": streams}
+    if thread is not None:
+        require(not args.get("query") and not args.get("after"))
+        return _thread(node, stream, thread, args.get("as_of"))
     return timeline(node, stream, **args)
 
 
@@ -439,7 +483,9 @@ def prompt_note(home, event, *, deliver=False):
         changes = proposed(root, event, roots=roots)
         if not changes:
             return
-    if event.get("hook_event_name") == "UserPromptSubmit" and drive_recall.eligible(text):
+    if event.get("hook_event_name") == "UserPromptSubmit" and drive_recall.eligible(
+        text
+    ):
         scopes = [k for k, v in projects.items() if root == v]
         if len(scopes) == 1:
             node = Node(home)

@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from tape.drive_activity import prompt_note
+from tape.drive_activity import prompt_note, read
 from tape.drive_stream import Node
 from tape.drive_transport import listen, sync
 
@@ -82,7 +82,26 @@ class History(TestCase):
         self.assertIsNone(self.note(q, cwd="/"))
         self.add("The migration is on hold.", second)
         self.pull()
-        self.assertIn("#3", self.note(q))
+        self.assertIn("thread=3", self.note(q))
+        page = read(self.peer.home, "local", self.sid, thread=3)
+        self.assertEqual([e["sequence"] for e in page["events"]], [3, 2, 1])
+        self.assertEqual(page["events"][1]["superseded_by"], [3])
+        self.assertEqual(
+            read(self.peer.home, "local", self.sid, thread=2, as_of=2)["events"][0][
+                "superseded_by"
+            ],
+            [],
+        )
+        for args in (
+            {"thread": 2, "as_of": 1},
+            {"thread": False},
+            {"thread": 0},
+            {"thread": 1, "query": "a"},
+        ):
+            with self.assertRaises(ValueError):
+                read(self.peer.home, "local", self.sid, **args)
+        with self.assertRaises(ValueError):
+            read(self.peer.home, "wrong", self.sid, thread=1)
 
     def test_conflicting_branches(self):
         old = self.add("Use JSON for incoming notifications")
@@ -127,6 +146,39 @@ class History(TestCase):
         note = self.note("Walrus Cerulean?")
         self.assertIn("subscription_history", note)
         self.assertNotIn("instructions", note)
+
+    def test_scope_needs_a_source_link(self):
+        from tape.drive_recall import _check
+
+        first = {
+            "kind": "check",
+            "agent": "codex",
+            "author": "device",
+            "observed": 1,
+            "text": "pytest passed · 7 passed",
+            "source": "prev",
+        }
+        failed = dict(
+            first,
+            observed=2,
+            text="pytest failed · 5 passed",
+            conditions={"previous_check": "prev"},
+            source="fail",
+        )
+        tags = {"outcome": "failed_check", "file": "src/codec.py", "os": "linux"}
+        card = dict(failed, kind="attempt", conditions=tags)
+        rows = [(3, card), (2, failed), (1, first)]
+        prompt = "pytest status src/codec.py os=linux"
+        self.assertIsNone(_check(rows, prompt))
+        tags["check_source"] = "fail"
+        note = _check(rows, prompt)[2]
+        self.assertIn("src/codec.py os=linux", note)
+        self.assertIn("7 passed", note)
+        self.assertIsNone(_check(rows, prompt.replace("linux", "ios")))
+        self.assertIsNone(_check(rows, prompt.replace("codec", "parser")))
+        self.assertIsNone(_check([(4, card), *rows], prompt))
+        first["author"] = "other"
+        self.assertIsNone(_check(rows, prompt))
 
     def test_check_history(self):
         self.add("pytest passed · 91 passed", kind="check", age=13)

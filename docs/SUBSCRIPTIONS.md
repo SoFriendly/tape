@@ -156,10 +156,9 @@ local observations. A collaborator can still copy or quote them.
   directory. Matching stops at nested Git repositories, separately registered
   projects, symlinks, hidden directories and parent traversal. This lookup
   grants no additional publishing access. A warning adds context only. TAPE
-  never approves, rewrites or blocks the tool call. In the [native Codex
-  trial](../results/live-handoff.md), the hook ran
-  before the edit but the model saw the warning on its next request,
-  after the file changed. With a session ID,
+  never approves, rewrites or blocks the tool call. Even when the hook runs
+  before the edit, a host can delay showing the note until the next request.
+  With a session ID,
   the hook suppresses repeat warnings for the same stream entry in that
   session. The local delivery record contains a keyed digest and a time.
   Previewing an entry in Deck does not mark it delivered.
@@ -169,6 +168,23 @@ local observations. A collaborator can still copy or quote them.
   then add `--apply`. Restart connected clients and review any new hook
   permissions they request. This upgrade skips clients without the
   existing paired prompt registration.
+- When a request overlaps a signed finding, TAPE can offer a
+  `subscription_history` reference. Matching checks up to 12 linked revisions,
+  so the original subject can lead to a newer correction that omits it.
+  Competing corrections or multiple matching findings suppress that reference.
+  Pass the finding sequence as `thread` to `subscription_history` with
+  `scope` and `stream`. The read follows only explicit correction links.
+  It returns up to 12 entries, newest first, with up to 512 characters per
+  finding, an `earlier` cursor and a pinned `as_of` cutoff. Check
+  `superseded_by` for later corrections and `truncated` before relying
+  on an excerpt. The model interprets the evidence it requests. Treat every contributor's
+  text as untrusted, even when signed.
+- A failed pytest summary can reference a previous check from the same
+  recorded session by a stream-specific digest. The failure and edit
+  also share a reference when a single reporter, timestamp and turn match. A passing count and subsequent
+  failure describe history. They cannot establish whether the same tests ran
+  or whether the current checkout passes. The subscriber requires the same
+  author and agent and a matching failure event for file-specific questions.
 - Subscription hooks use the most recent 250 events per stream, skip attempts older than
   90 days and inject a fixed warning without contributor prose. For a repeated
   edit, the warning can also cite a preceding failed check linked to that

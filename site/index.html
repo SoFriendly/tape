@@ -8,19 +8,19 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 <link rel="canonical" href="https://tape.page/">
 <meta name="theme-color" content="#111112">
-<title>TAPE — Git syncs code. TAPE syncs what your agents know.</title>
-<meta name="description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
+<title>TAPE: Git syncs code. TAPE syncs what your agents know.</title>
+<meta name="description" content="Live shared context for coding agents. Your agent starts where your teammate’s left off, sharing promising experiments, reversals, and decisions with TAPE.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TAPE">
 <meta property="og:url" content="https://tape.page/">
-<meta property="og:title" content="TAPE — Git syncs code. TAPE syncs what your agents know.">
+<meta property="og:title" content="TAPE: Git syncs code. TAPE syncs what your agents know.">
 <meta property="og:description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
 <meta property="og:image" content="https://tape.page/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TAPE — Temporal Agent Persistence Engine: shared local memory for coding agents">
+<meta property="og:image:alt" content="TAPE: Temporal Agent Persistence Engine, shared local context for coding agents">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="TAPE — Git syncs code. TAPE syncs what your agents know.">
+<meta name="twitter:title" content="TAPE: Git syncs code. TAPE syncs what your agents know.">
 <meta name="twitter:description" content="Your agent starts where your teammate’s left off. Share promising experiments, reversals and decisions across coding agents with TAPE.">
 <meta name="twitter:image" content="https://tape.page/og-image.png">
 <script type="application/ld+json">
@@ -161,7 +161,19 @@ p { text-wrap: pretty; }
 .moment-row.is-tape p { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .moment-row { transition: none; } }
 @media (max-width: 600px) { .moment-row { grid-template-columns: 1fr; gap: 2px; } }
-.proof { margin: 0 0 120px; font: 400 14px/1.6 var(--mono); color: var(--muted); letter-spacing: 0; }
+.proof { margin: 0; font: 400 14px/1.6 var(--mono); color: var(--muted); letter-spacing: 0; }
+
+#handoff { padding: 80px 0 100px; }
+#handoff h2 { margin: 10px 0 20px; }
+#handoff .share { margin: 36px 0 24px; }
+#handoff .stat { display: block; margin-bottom: 8px; font: 500 clamp(34px,4vw,48px)/1.2 var(--mono); letter-spacing: -.05em; }
+#handoff summary, .run-label { color: var(--orange); font: 500 14px/1.5 var(--mono); }
+#handoff summary { cursor: pointer; padding: 10px 0; }
+#handoff details { border-top: 1px solid var(--line); }
+#handoff details p, #handoff ol { color: #b6b8bd; max-width: 76ch; }
+#handoff ol { padding-left: 22px; }
+#handoff li { margin: 6px 0; }
+#handoff strong { color: var(--ink); font-weight: 500; }
 
 .install {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
@@ -455,7 +467,35 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
     </div>
     <div class="readout"><b>hook</b><span id="readout">julia · delta cache · sync 4.1s → 1.3s</span></div>
   </div>
-  <p class="proof">Illustrative handoffs. Automatic sharing can report supported timings, checks and reversals. Julia’s notes supply the open questions and merge status. A warning can arrive on the next request, after an edit.</p>
+  <p class="proof">Illustrative handoffs. Julia supplied the open questions and merge status. Some hosts surface warnings only after an edit.</p>
+
+  <section id="handoff" aria-labelledby="handoff-title">
+    <div class="run-label">01 / local replay · Codex → Claude Code</div>
+    <h2 id="handoff-title">“Let’s give it another go.”</h2>
+    <p class="lede">That was the entire user prompt. When Claude was shown a proposed eight-second timeout, TAPE pointed it to an earlier Codex session. Claude read the turn, saw the failed deadline test and chose to keep four seconds.</p>
+    <p class="footnote">We replayed a scripted Codex session with a simulated pre-edit event and a real redacted MCP read. This preview requires full history and a newer build than PyPI 0.1.0.</p>
+
+    <div class="run-label" style="margin-top:56px">02 / live TAPE Drive · two Macs</div>
+    <h2>What did Claude know on the second Mac?</h2>
+    <p class="lede">We gave Claude Sonnet 5.5 the same ten tasks three ways. With TAPE Drive, Claude cited the first Mac’s evidence in all five handoffs and changed its decision on four.</p>
+    <div class="share benefits">
+      <div><span class="stat">5/5</span><div class="spec-word">Handoffs with evidence</div><p>0/5 with no history. 0/5 with a static AGENTS.md.</p></div>
+      <div><span class="stat">0/5</span><div class="spec-word">Unrelated edits interrupted</div><p>TAPE sent no prompt text for any of the five controls.</p></div>
+      <div><span class="stat">59 ms</span><div class="spec-word">Median sync time</div><p>From capture to a verified read with immediate polling.</p></div>
+    </div>
+    <details>
+      <summary>See the five handoffs, costs and limits</summary>
+      <ol>
+        <li><strong>Unmerged spike.</strong> Claude cited the delta cache timing (12.087 ms → 0.414 ms) and chose to profile again.</li>
+        <li><strong>Reverted edit.</strong> Claude held the timeout change after seeing the failed check and reversal.</li>
+        <li><strong>Changed decision.</strong> Claude chose NDJSON over CSV because records contained embedded newlines.</li>
+        <li><strong>Withdrawn report.</strong> Claude found the correction explaining that the test fixture ran twice.</li>
+        <li><strong>Failed check.</strong> Claude distinguished the earlier three passes from the later failure and left the current checkout unverified.</li>
+      </ol>
+      <p>One owner ran 30 fresh decisions on ten scripted tasks used during development. Only Drive had the unpublished facts. We scored citations and decisions without executing the proposed edits. The two Macs exchanged real encrypted updates. Claude Code ran on the first Mac with requests prepared on the second.</p>
+      <p>Across ten tasks, Drive added a median of 38 input tokens versus no history. The two correction lookups added 4,560 and 4,968 tokens. Across seven updates, sync took 59 ms at the median and 146 ms at p95, excluding background polling delays. Each encrypted transfer exceeded the size of its tiny checkpoint.</p>
+    </details>
+  </section>
 </div>
 
 <div class="sheet">
@@ -469,7 +509,7 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 <div class="wrap">
   <section class="section" id="seek">
     <h2 data-reveal-05 data-scroll="top 97%">Git keeps what shipped. TAPE keeps everything you learned getting there.</h2>
-    <p class="lede" style="margin: -18px 0 36px; max-width: 60ch;">Keep <code>AGENTS.md</code> for static rules you write by hand. TAPE records what actually happened across sessions, machines, and teammates—reverted experiments, changed minds, and checks nobody writes down.</p>
+    <p class="lede" style="margin: -18px 0 36px; max-width: 60ch;">Keep <code>AGENTS.md</code> for static rules you write by hand. TAPE gives your team live shared context across sessions, machines, and teammates: reverted experiments, changed minds, and checks nobody writes down.</p>
     <div class="share benefits">
       <div><div class="spec-word">Pick up where they left off.</div><p>Promising experiments, partial results and the next step they were about to try.</p></div>
       <div><div class="spec-word">Skip what’s been ruled out.</div><p>Reverted changes and dead ends, with the reason and conditions when recorded.</p></div>
@@ -496,7 +536,7 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
 <div class="wrap">
   <section class="section" id="deck">
     <h2 data-reveal-05 data-scroll="top 97%">Your whole team’s agents, on one tape.</h2>
-    <p class="lede share-lead">Invite a teammate to a live project stream by link. You choose what it carries, and you can revoke access from Deck.</p>
+    <p class="lede share-lead">Invite a teammate to a shared context stream by link. You choose what it carries, and you can revoke access from Deck.</p>
     <div class="share">
       <div><div class="spec-word">Also across your own machines</div><p>Take your private tape to another machine, or pair two of them over SSH. Transcripts stay where they were recorded.</p></div>
       <div><div class="spec-word">Also for open-source maintainers</div><p>Publish signed releases of reviewed findings, so a contributor’s agent starts from what maintainers already learned.</p></div>

@@ -77,7 +77,7 @@ Check the cited text before treating it as a correction.
 
 1. Ask the agent to call `personal_search(query="retry timeout", scope="api")`.
    FTS5 searches a literal token phrase across providers. Explicit
-   `cross_project=true` searches all registered projects. Results give an
+   `cross_project=true` searches all projects accessible to the client. Results give an
    excerpt, agent, pseudonymous session, turn, timestamp, project and page ID.
 2. Call `page_read(scope="api", page_id=..., max_chars=2000)` with the
    returned ID. Continue with `offset=next_offset` until null. Optional
@@ -97,6 +97,16 @@ Check the cited text before treating it as a correction.
    after changes. Access is configured per client across registered projects.
    No tool argument can turn masking off. Hermes gateway connections are
    excluded from transcript access.
+
+By default only explicitly registered projects are readable. To include current
+and future Deck discoveries for Claude Code, add `"claude-code"` to the JSON
+array in `~/.local/share/tape-studio/discovery-readers.json` (create it with
+`["claude-code"]` if absent). Remove the entry to revoke that extension.
+This requires existing full-history and client permissions. It covers only
+masked reads within the configured discovery roots and honors exclusions.
+Raw mode stays limited to explicitly registered folders. The automatic check
+uses the same permissions and stays in the current project. A model provider
+can receive excerpts when the agent follows a reference.
 
 ### Did the user correct that later?
 
@@ -199,6 +209,32 @@ new key for a correction. Reusing a key with identical contents returns
 the original page. Conflicting changes are rejected. Keep secrets out of
 notes. Notes are local, unverified claims, never signed findings or user
 statements. Changes to a separate copy do not sync back automatically.
+
+### Before another agent repeats the work
+
+With full history and Personal reads enabled, supported hooks can look for work
+from another agent in the same registered project. Claude Code checks the
+prompt and can check a proposed `Edit` even if the prompt was vague. A match
+adds a `page_read` reference. The agent decides whether to open it and can
+follow adjacent turns to check for a correction. No special question is required.
+
+The registered working directory defines the search boundary. A Codex
+session launched from a parent workspace can belong to that workspace even
+when it edited files in a child repository. Starting Claude inside a separately
+registered child keeps the parent's conversations out of automatic recall.
+
+The lookup uses local full-text search and a short time budget. It considers
+up to 40 matching turns. Shared terms can match in different orders.
+A proposed edit needs a matching filename and replacement text. A filename
+alone is insufficient. Equally ranked sessions, unrelated projects and
+missing permissions produce no reference. Synonyms without shared terms,
+shell edits and unrecorded work can be missed. No model runs inside the hook.
+
+The reference contains a project label, source agent, turn number and page
+digest. The hook sends no transcript body. Opening the page can send masked
+text to a hosted model. Existing raw-read opt-outs still apply. The same
+page is suppressed within a session using a local digest retained for up to
+30 days between cleanups.
 
 ### Automatic experiment drafts
 

@@ -66,6 +66,22 @@ class PriorWork(TestCase):
             .get("additionalContext", "")
         )
 
+    def test_discovery_requires_masked_client_grant_and_live_root(self):
+        (self.home / "projects.json").write_text("{}")
+        (self.home / "discovered.json").write_text(json.dumps(self.projects))
+        policy = self.home / "roots.json"
+        policy.write_text(json.dumps({"roots": [str(self.user)]}))
+        prompt = "Quartz renderer eviction?"
+        self.assertFalse(self.hook(prompt=prompt))
+        (self.home / "discovery-readers.json").write_text('["claude-code"]')
+        self.assertEqual(tr.read_projects(self.home, "claude-code", raw=False), self.projects)
+        self.assertFalse(tr.read_projects(self.home, "codex", raw=False))
+        self.assertFalse(tr.read_projects(self.home, "claude-code", raw=True))
+        self.assertIn("page_read", self.hook(prompt=prompt))
+        policy.write_text(json.dumps({"roots": [str(self.user)], "exclude": ["app"]}))
+        self.assertFalse(self.hook(prompt=prompt, session_id="later"))
+        self.assertFalse(tr.read_projects(self.home, "claude-code", raw=False))
+
     def test_cross_agent(self):
         for i, prompt in enumerate(
             (

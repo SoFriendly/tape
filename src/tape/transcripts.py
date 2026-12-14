@@ -1037,6 +1037,27 @@ def page_read(
     )
 
 
+def read_projects(home, agent, *, raw):
+    """Discovery grants extend masked reads only, never raw passthrough."""
+    from . import catalog
+
+    explicit = json.loads((home / "projects.json").read_bytes())
+    grant = home / "discovery-readers.json"
+    if raw or grant.is_symlink() or not grant.is_file():
+        return explicit
+    readers = json.loads(grant.read_bytes())
+    if not isinstance(readers, list) or agent not in readers:
+        return explicit
+    if any((home / name).is_symlink() for name in ("roots.json", "discovered.json")):
+        return explicit
+    # Both the Deck snapshot and current root/exclusion policy must agree.
+    indexed = catalog.projects(home)
+    return {
+        key: path for key, path in catalog.discover(home).items()
+        if indexed.get(key) == path
+    }
+
+
 def register(app, home, agent):
     def run(fn, **params):
         from .onboarding import refresh
@@ -1047,7 +1068,7 @@ def register(app, home, agent):
                 raise ValueError
             raw = json.loads(policy.read_bytes())[agent] is True
             refresh(home)
-            projects = json.loads((home / "projects.json").read_bytes())
+            projects = read_projects(home, agent, raw=raw)
             with connect(archive_path(Path.home().resolve())) as db:
                 db.execute("BEGIN")
                 return fn(db, projects, **params, raw=raw)
