@@ -94,14 +94,60 @@ class LocalClassifierTests(TestCase):
                 )
             self.assertTrue(res["hits"])
             self.assertIn("0.3.2", res["hits"][0]["excerpt"])
-            # Follow the hit with personal_seek to inspect surrounding edits.
+            # Follow the hit with personal_seek(window=2) to inspect all surrounding edits in one call.
             with tr.connect(db_path) as db:
                 around = tr.seek(
                     db,
                     {"app": proj},
                     "app",
                     page_id=res["hits"][0]["page_id"],
-                    before=1,
-                    after=1,
+                    window=2,
                 )
-            self.assertIn("backoff = 2 ** attempt", str(around))
+            self.assertEqual(len(around["window_before"]), 2)
+            self.assertIn("backoff = 2 ** attempt", str(around["window_before"]))
+
+    def test_find_memory_includes_transcript_leads(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from tape import discovery_map
+        from tape import transcripts as tr
+
+        with TemporaryDirectory() as root:
+            user = Path(root).resolve()
+            home = user / ".local/share/tape-studio"
+            home.mkdir(parents=True)
+            proj = str(user / "app")
+            (home / "projects.json").write_text(json.dumps({"app": proj}))
+            (home / "personal.json").write_text(json.dumps({"claude": False}))
+            (home / "setup.json").write_text(json.dumps({"full_history": True}))
+            with patch.object(Path, "home", return_value=user):
+                with tr.connect(tr.archive_path(user), write=True) as db:
+                    tr.append(
+                        db,
+                        [
+                            tr.turn(
+                                proj,
+                                "claude",
+                                "sess-1",
+                                0,
+                                1700000001,
+                                "assistant",
+                                "Bumped version to 0.3.2 with exponential backoff (uncommitted).",
+                                "{}",
+                            )
+                        ],
+                    )
+                found = discovery_map.find(
+                    home,
+                    query="changes in version 0.3.2",
+                    include_transcripts=True,
+                    agent="claude",
+                )
+            self.assertTrue(
+                any(
+                    lead["tool"] == "page_read" and "0.3.2" in lead["excerpt"]
+                    for lead in found["leads"]
+                )
+            )

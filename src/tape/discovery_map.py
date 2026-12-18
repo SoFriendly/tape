@@ -11,7 +11,16 @@ from .source_time import dated_question, exclusive_before, through
 
 
 def find(
-    home, query="", scope="", as_of="", offset=0, limit=10, *, include_carts=False
+    home,
+    query="",
+    scope="",
+    as_of="",
+    offset=0,
+    limit=10,
+    *,
+    include_carts=False,
+    include_transcripts=False,
+    agent="",
 ):
     if (
         not isinstance(query, str)
@@ -170,10 +179,73 @@ def find(
                     }
                 )
         leads.extend(checks)
+    if include_transcripts:
+        from pathlib import Path
+
+        from . import owner_sync
+        from . import transcripts as tr
+
+        try:
+            policy = home / "personal.json"
+            if (
+                not policy.is_symlink()
+                and policy.is_file()
+                and tr.enabled(home)
+                and agent
+                and agent in json.loads(policy.read_bytes())
+            ):
+                raw = json.loads(policy.read_bytes())[agent] is True
+                readable = tr.read_projects(home, agent, raw=raw)
+                if query:
+                    target_scopes = {
+                        k: v for k, v in readable.items() if k in scopes
+                    }
+                    if target_scopes:
+                        with tr.connect(tr.archive_path(Path.home().resolve())) as db:
+                            db.execute("BEGIN")
+                            params = {
+                                "query": query,
+                                "scope": scope if scope in target_scopes else "",
+                                "cross_project": not scope,
+                                "limit": min(limit, 5),
+                                "as_of": as_of,
+                            }
+                            hits = owner_sync.query(
+                                home, db, target_scopes, tr.search, params, raw
+                            )["hits"]
+                        for hit in hits:
+                            leads.append(
+                                {
+                                    "tool": "page_read",
+                                    "arguments": {
+                                        "scope": hit["scope"],
+                                        "page_id": hit["page_id"],
+                                    },
+                                    "seek_arguments": {
+                                        "scope": hit["scope"],
+                                        "page_id": hit["page_id"],
+                                        "window": 3,
+                                    },
+                                    "excerpt": hit["excerpt"],
+                                    "role": hit["role"],
+                                    "agent": hit["agent"],
+                                    "timestamp": hit["timestamp"],
+                                }
+                            )
+                elif readable:
+                    leads.append(
+                        {
+                            "tool": "personal_search",
+                            "arguments": {"scope": scope} if scope else {"cross_project": True},
+                            "projects": sorted(readable),
+                        }
+                    )
+        except errors:
+            missing.add("personal_search")
     return {
         "leads": leads[offset : offset + limit],
         "total": len(leads),
         "unavailable_sources": sorted(missing),
         "peer_snapshot": remote["time"],
-        "limits": "Directory only. Open and verify sources before answering. No raw chats. Queries search up to five approved matches per project, and explicit runner names. Omit query for experiment catalogs. Drive searches cached signed releases only. Dates exclude experiments and Drive. Check history combines machines.",
+        "limits": "Directory only. Open and verify sources before answering. Queries search approved topics, explicit runner names, Drive releases, and full transcripts when enabled. Follow transcript hits with page_read or personal_seek(window=3).",
     }

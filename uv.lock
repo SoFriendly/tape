@@ -1723,6 +1723,7 @@ version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
+    { name = "fastembed" },
     { name = "mcp" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -1742,9 +1743,6 @@ mcp = [
     { name = "mcp" },
     { name = "pyyaml" },
 ]
-related = [
-    { name = "fastembed" },
-]
 team = [
     { name = "cryptography" },
     { name = "mcp" },
@@ -1756,7 +1754,7 @@ team = [
 requires-dist = [
     { name = "cryptography", specifier = ">=42" },
     { name = "cryptography", marker = "extra == 'team'", specifier = ">=42" },
-    { name = "fastembed", marker = "extra == 'related'", specifier = ">=0.9.1,<0.10" },
+    { name = "fastembed", specifier = ">=0.9.1,<0.10" },
     { name = "iroh", marker = "extra == 'iroh'", specifier = "==1.2.0" },
     { name = "mcp", specifier = ">=1.12,<2" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.12,<2" },

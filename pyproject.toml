@@ -12,6 +12,7 @@ license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=42",
+    "fastembed>=0.9.1,<0.10",
     "mcp>=1.12,<2",
     "pyyaml>=6,<7",
     "numpy>=1.26",
@@ -31,7 +32,7 @@ tape = "tape.cli:main"
 
 [project.optional-dependencies]
 iroh = ["iroh==1.2.0"]
-related = ["fastembed>=0.9.1,<0.10"]
+related = []
 team = ["cryptography>=42", "mcp>=1.12,<2", "pyrage>=1.4,<2", "pyyaml>=6,<7"]
 mcp = ["mcp>=1.12,<2", "pyyaml>=6,<7"]
 fast-recall = [

@@ -59,6 +59,11 @@ def configure(parser):
         default=None,
         help="Opt in to an unencrypted backup of all supported local conversations. Disable with --no-full-history.",
     )
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Skip downloading the local MiniLM model during setup",
+    )
     workspace = parser.add_mutually_exclusive_group()
     workspace.add_argument(
         "--personal", dest="workspace", action="store_const", const="personal"
@@ -407,6 +412,11 @@ def initialize(args, parser):
                 "Install TAPE with its mcp extra into a persistent environment first"
             )
         home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not getattr(args, "offline", False):
+            from . import classifier
+
+            if not classifier.available():
+                classifier.ensure_model()
         if home.stat().st_uid != os.getuid() or home.stat().st_mode & 0o077:
             parser.error("Local TAPE directory must be private to the current user")
         run = home / "run"
@@ -538,7 +548,7 @@ def refresh(home, *, force=False):
     with (home / "scan.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         path = home / "capture.json"
-        if force or not path.exists() or time.time() - path.stat().st_mtime >= 60:
+        if force or not path.exists() or time.time() - path.stat().st_mtime >= 5:
             return handle(home, {"action": "capture"})
 
 

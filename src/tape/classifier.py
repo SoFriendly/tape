@@ -75,6 +75,24 @@ def available() -> bool:
     return _load_embedder() is not None and bool(_load_heads())
 
 
+def ensure_model() -> bool:
+    """Download the small local MiniLM ONNX model into CACHE_DIR if not cached."""
+    global _EMBEDDER, _EMBEDDER_CHECKED
+    if available():
+        return True
+    try:
+        from fastembed import TextEmbedding
+
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        model = TextEmbedding(MODEL, cache_dir=str(CACHE_DIR), threads=2)
+    except Exception:
+        return False
+    with _LOCK:
+        _EMBEDDER = model
+        _EMBEDDER_CHECKED = True
+    return bool(_load_heads())
+
+
 def embed(texts: list[str]) -> np.ndarray | None:
     """Return L2-normalized (N, 384) float32 embeddings, or None if unavailable."""
     model = _load_embedder()
