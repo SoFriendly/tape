@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(dir=home) as tmp:
     tmp=Path(tmp)
     package=tmp/payload["name"]
     package.write_bytes(wheel)
-    if not (home/"current").exists():
+    if not (home/"current").exists() or subprocess.run([py,"-I","-c","import fastembed"],capture_output=True).returncode!=0:
         subprocess.run([py,"-m","pip","--disable-pip-version-check","install","--only-binary=:all:",str(package)+"[team]"],check=True,stdout=subprocess.DEVNULL)
     if not release.exists():
         with zipfile.ZipFile(package) as z:
@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(dir=home) as tmp:
                 if name.startswith("tape/"):
                     z.extract(name,tmp/"code")
         (tmp/"code").rename(release)
-    smoke='import sys;sys.path.insert(0,sys.argv[1]);import tape.studio,tape.deck,mcp;assert tape.studio.__file__.startswith(sys.argv[1])'
+    smoke='import sys;sys.path.insert(0,sys.argv[1]);import tape.studio,tape.deck,tape.classifier,mcp;assert tape.studio.__file__.startswith(sys.argv[1]);tape.classifier.ensure_model()'
     subprocess.run([py,"-I","-c",smoke,str(release)],check=True)
     if not (home/"projects.json").exists():
         replace(home/"projects.json",json.dumps(payload["projects"]).encode(),0o600)

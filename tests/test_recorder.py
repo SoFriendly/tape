@@ -80,6 +80,12 @@ class TemporalRecorderTests(TestCase):
 
 
 class AutoRecallTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tape import classifier
+
+        classifier.ensure_model()
+
     def setUp(self):
         from tape.auto_recall import context
 
@@ -143,6 +149,12 @@ class AutoRecallTests(TestCase):
 
 
 class EmbeddedRecorderTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tape import classifier
+
+        classifier.ensure_model()
+
     def test_public_hooks_and_reopen(self):
         from pathlib import Path
 
