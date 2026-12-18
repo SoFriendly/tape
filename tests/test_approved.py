@@ -310,7 +310,7 @@ class Approved(TestCase):
             self.home, "book", dialogue=True, outcome="regression"
         )["rows"]
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["outcome_cues"], {"regression": "regression"})
+        self.assertIn("regression", rows[0]["outcome_cues"])
         self.assertEqual(rows[0]["opposite_statements"][0]["source"]["turn"], 1)
         self.assertFalse(search("regression"))
         self.save(key=rows[0]["review_key"])

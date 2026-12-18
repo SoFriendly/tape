@@ -24,6 +24,16 @@ def clean(text):
 def embedder():
     from fastembed import TextEmbedding
 
+    from .classifier import CACHE_DIR
+
+    for kwargs in (
+        {"cache_dir": str(CACHE_DIR), "local_files_only": True, "threads": 2},
+        {"local_files_only": True, "threads": 2},
+    ):
+        try:
+            return TextEmbedding(MODEL, **kwargs)
+        except Exception:
+            continue
     return TextEmbedding(MODEL, local_files_only=True, threads=2)
 
 

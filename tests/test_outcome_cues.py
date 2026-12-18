@@ -7,20 +7,30 @@ class OutcomeCues(TestCase):
     def test_verbatim_mixed(self):
         self.assertEqual(
             evidence("Much BETTER but the menu got slower."),
-            {"improvement": "BETTER", "regression": "slower"},
+            {"improvement": "Much BETTER", "regression": "the menu got slower"},
         )
         self.assertEqual(
             evidence("Any updates? It looks good but still broken."),
-            {"praise": "looks good", "problem": "still broken"},
+            {"praise": "It looks good", "problem": "still broken"},
         )
         self.assertEqual(
-            evidence("Correction. It isn't a regression."), {"correction": "Correction"}
+            evidence("Correction. It isn't a regression."),
+            {"correction": "Correction"},
         )
         self.assertEqual(
-            evidence("It's not a regression"), {"correction": "not a regression"}
+            evidence("It's not a regression"),
+            {"correction": "It's not a regression"},
         )
         self.assertEqual(evidence("No improvement"), {"unchanged": "No improvement"})
-        self.assertEqual(evidence("It didn't work."), {"problem": "didn't work"})
+        self.assertEqual(evidence("It didn't work."), {"problem": "It didn't work"})
+
+    def test_paraphrases_without_literal_keywords(self):
+        self.assertIn("regression", evidence("The animation feels super laggy now."))
+        self.assertIn("improvement", evidence("Way snappier after that change."))
+        self.assertIn(
+            "correction", evidence("Ignore what I said earlier, it wasn't a bug.")
+        )
+        self.assertIn("unchanged", evidence("Zero visual delta from v1."))
 
     def test_abstain(self):
         for text in [

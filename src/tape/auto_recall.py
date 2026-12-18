@@ -113,13 +113,6 @@ _ORDER = {"first": 1, "second": 2, "third": 3, "fourth": 4}
 _SENSITIVE = re.compile(
     r"(?i)\b(?:password|passphrase|secret|token|credential|api[ _-]?key|private[ _-]?key|otp|pin|ssn)s?\b|redacted|://[^ /]+@"
 )
-_CUES = re.compile(
-    r"\b(?:recall|remember|remind|previously|earlier|last time|did i|did we|my|our|again|prefer|usually|favorite|normally|before|after)\b"
-)
-_PREFERENCE = re.compile(
-    r"^(?:i (?:now |currently |still )?(?:prefer|like|always|never|usually)"
-    r"|please (?:always|never)|my (?:preference|favorite)|(?:i am|i'm) allergic)\b"
-)
 _FIELDS = {
     "owner": {
         "owner",
@@ -226,10 +219,16 @@ def evidence(m, question, end):
         facts = snapshot_evidence(m, query, end)
         if facts is not None:
             return facts
+    from . import classifier
+
     terms = set(words(query)) - _STOP
     if not terms:
         return []
-    ranked = []
+    seeking = False
+    if classifier.available():
+        q_pred = classifier.predict("recall_query", question)
+        seeking = bool(q_pred and q_pred[0] == "seek")
+    candidates = []
     for i in range(end - 1, -1, -1):
         if m[i][0]["role"] != "user":
             continue
@@ -237,9 +236,6 @@ def evidence(m, question, end):
         if not text or len(text) > 1500 or "?" in text or _SENSITIVE.search(text):
             continue
         lowered = text.casefold()
-        preference = bool(_PREFERENCE.search(lowered))
-        if not preference and not _CUES.search(query):
-            continue
         if re.match(
             r"^(?:what|when|where|who|how|remember when|remind me|do you|did we)\b",
             lowered,
@@ -247,7 +243,26 @@ def evidence(m, question, end):
             continue
         if lowered == query.strip():
             continue
+        candidates.append((i, text, lowered))
+    if not candidates:
+        return []
+    mem_preds = (
+        classifier.predict_batch("recall_memory", [t for _, t, _ in candidates])
+        if classifier.available()
+        else None
+    )
+    sims = (
+        classifier.similarity(question, [t for _, t, _ in candidates])
+        if classifier.available()
+        else None
+    )
+    ranked = []
+    for idx, (i, text, lowered) in enumerate(candidates):
+        preference = bool(mem_preds and mem_preds[idx][0] == "preference_or_fact")
+        if not preference and not seeking:
+            continue
         hits = {t for t in terms.intersection(words(text)) if len(t) >= 3}
+        sim = float(sims[idx]) if sims is not None else 0.0
         # Only a short, explicit preference can justify a single shared word.
         short_preference = (
             preference
@@ -255,12 +270,22 @@ def evidence(m, question, end):
             and len(words(text)) <= 12
             and any(len(t) >= 4 for t in hits)
         )
-        if not short_preference and (len(hits) < 2 or 2 * len(hits) < len(terms)):
+        # Allow high-confidence semantic recall when the user explicitly seeks prior context.
+        semantic_match = seeking and preference and sim >= 0.52 and len(terms) <= 6
+        if (
+            not short_preference
+            and not semantic_match
+            and (len(hits) < 2 or 2 * len(hits) < len(terms))
+        ):
             continue
-        start = max(0, min(lowered.find(t) for t in hits) - 120)
+        start = (
+            max(0, min(lowered.find(t) for t in hits) - 120)
+            if hits
+            else 0
+        )
         ranked.append(
             (
-                len(hits),
+                (len(hits) + sim, i),
                 i,
                 {
                     "source": "prior user message",
@@ -273,7 +298,7 @@ def evidence(m, question, end):
         return []
     if "first" in words(query):
         return [min(ranked, key=lambda r: r[1])[2]]
-    return [max(ranked, key=lambda r: (r[0], r[1]))[2]]
+    return [max(ranked, key=lambda r: r[0])[2]]
 
 
 def context(m, question, end):

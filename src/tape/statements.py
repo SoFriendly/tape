@@ -173,6 +173,19 @@ def extract(text, locations=()):
     )
     if m:
         return record("decision", m[1], None)
+    # Local decision-head fallback for natural-language statements outside rigid templates.
+    from . import classifier
+
+    if not _HEDGE.search(text) and classifier.available():
+        pred = classifier.predict("statement", text)
+        if pred and pred[0] in ("preference", "decision", "trial") and pred[1] >= 0.70:
+            topic_match = re.search(
+                r"\b(?:for|on|about) (?:the |our |my )?(" + _TOPIC + r")[.!]?$",
+                text,
+                re.IGNORECASE,
+            )
+            if topic_match:
+                return record(pred[0], topic_match[1], text)
     return None
 
 
