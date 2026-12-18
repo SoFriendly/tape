@@ -105,6 +105,24 @@ class AutoRecallTests(TestCase):
         r.append("user", "My hotel token is private.")
         self.assertFalse(self.ask("What was my hotel?"))
 
+    def test_quiet_on_incidental_or_sparse_overlap(self):
+        self.recorder.append("user", "My API reports slow requests.")
+        self.recorder.append("user", "I need to check the dashboard.")
+        self.recorder.append("user", "I prefer dark mode in the editor.")
+        for prompt in (
+            "Check the dashboard.",
+            "Inspect my API again.",
+            "What mode should my new router use for guest traffic isolation?",
+            "Did we change editor mode during the network migration last week?",
+            "I prefer dark mode in the editor.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(self.ask(prompt), "")
+
+    def test_specific_history_question_remains_available(self):
+        self.recorder.append("user", "We chose violet for the dashboard banner.")
+        self.assertIn("violet", self.ask("What did we choose for the dashboard banner?"))
+
     def test_ordinal_without_context_and_ambiguous_events(self):
         for e, n in [("spawn", 7), ("trade", 3), ("trade", 1)]:
             self.recorder.append(

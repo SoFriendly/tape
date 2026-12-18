@@ -63,7 +63,9 @@ one short piece of historical evidence without a model tool call.
 ## Automatic recall
 
 - “I prefer an aisle seat on flights.” Later, “Book a seat for tomorrow.”
-  A shared term can surface the prior preference without an explicit memory question.
+  A single shared word of four or more characters can surface a short explicit
+  preference on a short request. Other prior messages require a recall cue and
+  at least two shared words covering half the query terms after filtering.
   Personal recall ranks prior user statements by matching terms, breaking ties by
   recency. It skips questions, assistant text, tool output, long messages and some
   sensitive patterns. Matches are heuristic and can be stale or irrelevant.

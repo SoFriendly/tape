@@ -117,7 +117,8 @@ _CUES = re.compile(
     r"\b(?:recall|remember|remind|previously|earlier|last time|did i|did we|my|our|again|prefer|usually|favorite|normally|before|after)\b"
 )
 _PREFERENCE = re.compile(
-    r"\b(?:my|i (?:now |currently |still )?prefer|i like|i always|i never|i need|i am|i'm|i usually|i want|please always|please never|allergic)\b"
+    r"^(?:i (?:now |currently |still )?(?:prefer|like|always|never|usually)"
+    r"|please (?:always|never)|my (?:preference|favorite)|(?:i am|i'm) allergic)\b"
 )
 _FIELDS = {
     "owner": {
@@ -244,8 +245,17 @@ def evidence(m, question, end):
             lowered,
         ):
             continue
-        hits = terms.intersection(words(text))
-        if not hits or (len(hits) == 1 and not preference and len(terms) > 2):
+        if lowered == query.strip():
+            continue
+        hits = {t for t in terms.intersection(words(text)) if len(t) >= 3}
+        # Only a short, explicit preference can justify a single shared word.
+        short_preference = (
+            preference
+            and len(terms) <= 3
+            and len(words(text)) <= 12
+            and any(len(t) >= 4 for t in hits)
+        )
+        if not short_preference and (len(hits) < 2 or 2 * len(hits) < len(terms)):
             continue
         start = max(0, min(lowered.find(t) for t in hits) - 120)
         ranked.append(

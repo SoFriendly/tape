@@ -2,7 +2,7 @@
 
 **Git syncs code. TAPE syncs what your agents know.**
 
-Live shared context for coding agents. Your agent starts where your teammate’s left off: picking up promising experiments, skipping reverted dead ends, and checking what actually happened across sessions, machines, and tools, even when none of it made it into Git.
+Shared context for your own coding agents (Claude Code, Codex, Antigravity, OpenCode, Hermes), plus optional live sharing with teammates and open-source contributors. Start where your last agent left off, or where a teammate's did: picking up promising experiments, skipping reverted dead ends, and checking what actually happened even when none of it made it into Git.
 
 [tape.page](https://tape.page) · [Quickstart](#quickstart) · [Supported agents](#which-agents-can-use-it) · [Privacy](#what-leaves-your-machine) · [Evidence](#what-have-we-measured)
 
@@ -26,7 +26,7 @@ your project.
 
 Keep `AGENTS.md` (or `CLAUDE.md`) for **static rules you write by hand**: style guides, test commands, and repo conventions.
 
-**TAPE** gives your team **live shared context** of what actually happened across sessions, agents, and teammates: reverted experiments, changed minds, pinned CI runs, and partial spikes nobody ever stops to document.
+**TAPE** gives your own agents **live shared context** across sessions, tools, and machines, and extends externally to teammates or contributors when you choose to share: reverted experiments, changed minds, pinned CI runs, and partial spikes nobody ever stops to document.
 
 - **Capture:** Automatically records supported project checks (`pytest`, `unittest`, PlatformIO) and attempted changes. Full local conversation backup is opt-in (`--full-history`).
 - **Seek:** Ask *“What did we know on Tuesday?”* or *“What did I say after the second timeout?”* [Follow the timeline](docs/PERSONAL.md#what-happened-before-and-after-a-particular-attempt) across agents and cite the original turns.
