@@ -165,20 +165,6 @@ no persistent store. Run it again from the original messages if context
 changes. Removing the first copy afterward could leave a dangling reference.
 The helper is opt-in. It cannot alter an external agent's own message loop.
 
-### Optional screen evidence
-
-For a closed archive, call `VisualTrack(archive, sidecar).write(frames)` with one 960×576 RGB
-image per turn, starting at zero. HEVC requires hardware VideoToolbox. Use `codec="xor"` or
-`codec="rgb"` for exact pixels, or `exact_box=(left, top, right, bottom)` to protect a region.
-Keep the archive unchanged. The sidecar records its SHA-256 and each frame's turn.
-Enable `--visual PATH` explicitly to expose `picture` over MCP. Set `require_lossless=true`
-to reject any crop containing unprotected HEVC pixels. Checks detect mismatches and corruption.
-Only open trusted archives and sidecars. Use text for logs and screen capture for visual evidence.
-
-Use `picture_at(action, occurrence, success, offset)` in default or Bell mode to seek by action.
-Occurrences start at one after filtering by outcome. Use `"last"` for the latest match.
-The [local vision example](../examples/visual_recall.py) discovers MCP tools from a fresh session.
-
 ## Private handoff
 
 Two trusted host processes can use the same private directory and scope name while

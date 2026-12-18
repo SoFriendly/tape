@@ -15,7 +15,7 @@ from threading import Lock
 
 from . import github_compact, github_dense
 from .auto_recall import terms
-from .campaign import dump
+from .event_pages import dump
 from .ci import NAME
 from .github_refs import References, canonical
 from .memory import Memory

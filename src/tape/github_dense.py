@@ -5,7 +5,7 @@ import lzma
 from collections import Counter
 from hashlib import sha256
 
-from .campaign import dump
+from .event_pages import dump
 from .github_compact import DENSE, MAX_FILE, MAX_RAW, MAX_ROWS
 
 # Preserve field order and represent only exact, present string copies.

@@ -33,8 +33,3 @@ secrets. Use Deck’s **Share & export** for a reviewed conversation copy.
 - The old `tape-build` records a local build receipt. Use `tape advanced build`.
   Likewise use `tape advanced camera`, `tape advanced trial`,
   `tape advanced personal` or `tape advanced read-stream`.
-- In a Python environment with TAPE installed, legacy tools remain available
-  as `python -m tape.history`, `python -m tape.shared` and `python -m tape.feed`
-  (formerly `tape-memory`, `tape-share` and `tape-feed`). The history tool
-  reads TDM3 and TCL1 archives. Use its `export` command for JSONL. The
-  shared server and feed are a separate local protocol from TAPE Drive.

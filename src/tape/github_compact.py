@@ -10,7 +10,7 @@ from struct import Struct
 import numpy as np
 import zstandard as zstd
 
-from .campaign import dump
+from .event_pages import dump
 
 MAGIC = b"TAPEGH02"
 INDEXED = b"TAPEGH03"

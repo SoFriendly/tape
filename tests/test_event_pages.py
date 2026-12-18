@@ -31,7 +31,7 @@ class EventPagesTests(unittest.TestCase):
                 db.append(
                     [buy(2), buy(2, "map"), buy(2, success=False)], author="world"
                 )
-            with closing(EventPages(path, codec="splice", cache_pages=1)) as db:
+            with closing(EventPages(path, codec="seek", cache_pages=1)) as db:
                 self.assertEqual(db.append([buy(1), buy(5)], author="world"), [5, 6])
             with closing(EventPages(path, cache_pages=1)) as db:
 
@@ -140,11 +140,8 @@ class EventPagesTests(unittest.TestCase):
                         concept="quest:buy", author="world", occurrence=rank
                     )
 
-    def test_read_only_and_command_line(self):
-        import json
-        import os
-        import subprocess
-        import sys
+    def test_read_only_and_ask_event(self):
+        from tape.event_feed import ask_event
 
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "game #3?.db"
@@ -154,29 +151,16 @@ class EventPagesTests(unittest.TestCase):
             with closing(EventPages(path, codec="seek")) as db:
                 db.append([buy(1, "torch"), buy(2, "rope")], author="world")
             before = path.read_bytes()
-            with (
-                closing(EventPages(path, read_only=True)) as db,
-                self.assertRaises(PermissionError),
-            ):
-                db.append([buy(3)], author="world")
-            answer = subprocess.check_output(
-                [
-                    sys.executable,
-                    "-c",
-                    "from tape.feed import main;main()",
-                    "ask-event",
+            with closing(EventPages(path, read_only=True)) as db:
+                with self.assertRaises(PermissionError):
+                    db.append([buy(3)], author="world")
+                record, tokens = ask_event(
+                    db,
                     "quest",
-                    "items after my first successful rope purchase?",
-                    "--fields",
-                    "items",
-                    "--actions",
-                    "buy",
-                    "--author",
                     "world",
-                    "--archive",
-                    str(path),
-                ],
-                env={k: v for k, v in os.environ.items() if k != "TAPE_TOKEN"},
-            )
-            self.assertEqual(json.loads(answer)["record"]["value"], ["rope"])
+                    "items after my first successful rope purchase?",
+                    fields=["items"],
+                    actions=["buy"],
+                )
+            self.assertEqual((record["value"], tokens), (["rope"], 0))
             self.assertEqual(path.read_bytes(), before)

@@ -24,7 +24,7 @@ Homepage = "https://tape.page"
 Repository = "https://github.com/SoFriendly/tape"
 
 [tool.setuptools.package-data]
-tape = ["native/*.mm", "deck_ui/*"]
+tape = ["deck_ui/*"]
 
 [project.scripts]
 tape = "tape.cli:main"

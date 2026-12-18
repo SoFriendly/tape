@@ -1,10 +1,10 @@
-"""Speculative turn histories over a pinned campaign or HEVC reader."""
+"""Speculative turn histories over a pinned memory or campaign reader."""
 
 import json
 from dataclasses import dataclass
 from threading import Lock
 
-from .campaign import checked_row
+from .event_pages import checked_row
 
 
 @dataclass(frozen=True, slots=True)

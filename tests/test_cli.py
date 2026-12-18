@@ -40,19 +40,6 @@ class CommandTests(unittest.TestCase):
                 self.assertEqual(result.exception.code, 0)
                 self.assertIn(("usage: tape " + command).rstrip(), out.getvalue())
 
-    def test_legacy_formats(self):
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "example.cart"
-            for magic in (b"TDM3", b"TCL1"):
-                path.write_bytes(magic)
-                with (
-                    redirect_stderr(io.StringIO()) as err,
-                    self.assertRaises(SystemExit) as result,
-                ):
-                    main(["mcp", "--archive", str(path)])
-                self.assertEqual(result.exception.code, 2)
-                self.assertIn("python -m tape.history export", err.getvalue())
-
     def test_trial_preserves_command_boundary(self):
         with (
             tempfile.TemporaryDirectory() as folder,

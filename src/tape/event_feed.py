@@ -4,8 +4,6 @@ import json
 import re
 from copy import deepcopy
 
-from .dm import qwen
-
 _NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 
 
@@ -61,13 +59,6 @@ def entry(campaign, tick, before, after, action, outcome, *, success=None):
             },
         }
     )
-
-
-def publish_event(port, token, *args, success=None):
-    from .feed import connect
-
-    with connect(port, token, "remember", entry(*args, success=success)) as response:
-        return json.load(response)["id"]
 
 
 def match_event(reader, campaign, author, kind, rank, *, success=None, argument=None):
@@ -158,7 +149,7 @@ def _bind_argument(question, word, actions):
     return question, None, None
 
 
-def ask_event(reader, campaign, author, question, *, fields, actions, model=qwen):
+def ask_event(reader, campaign, author, question, *, fields, actions, model=None):
     """One explicit first/last/ordinal action and one side of it."""
     sides = re.findall(r"\b(before|after)\b", question.lower())
     ranks = re.findall(
@@ -222,6 +213,8 @@ def ask_event(reader, campaign, author, question, *, fields, actions, model=qwen
                 success=success,
                 argument=argument,
             ), 0
+    if model is None:
+        raise ValueError("A planner model is required for nonliteral event questions")
     prompt = (
         "Select the state column being asked about and the event type anchoring it. "
         "Only unqualified occurrences of an action type are supported. "

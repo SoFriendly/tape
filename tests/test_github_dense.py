@@ -4,7 +4,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from tape import github, github_dense
-from tape.campaign import dump
+from tape.event_pages import dump
 from tape.memory import Memory
 
 

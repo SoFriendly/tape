@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 import zstandard as zstd
 
-from .campaign import dump
+from .event_pages import dump
 from .github_compact import MAX_FILE, MAX_RAW, MAX_ROWS
 from .github_dense import decode, write_new
 

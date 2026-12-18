@@ -2,7 +2,6 @@
 
 import json
 import sqlite3
-import zlib
 from array import array
 from bisect import insort
 from collections import defaultdict
@@ -10,22 +9,51 @@ from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 
-import numpy as np
 import zstandard as zstd
 
-from .campaign import dump
 from .event_feed import argument_tag, event_tags
-from .live import (
-    CAPACITY,
-    PAGE,
-    _decode_packed,
-    _decode_splice,
-    _number,
-    _pack_segment,
-    _unpack_zstd,
-    _verify,
-)
-from .vt_native import LiveEncoder
+
+# JSONEncoder creates fresh per-call state for circular reference detection.
+dump = json.JSONEncoder(
+    separators=(",", ":"), ensure_ascii=False, allow_nan=False
+).encode
+
+CAPACITY = 4096
+
+
+def checked_row(state, events):
+    """Return both the isolated JSON values and their original serialization."""
+    if not isinstance(state, dict) or not isinstance(events, list):
+        raise TypeError("Expected a state object and event list")
+    row = [state, events]
+    data = dump(row)
+    copy = json.loads(data)
+    if copy != row:
+        raise ValueError("Use JSON types and string keys")
+    return copy, data
+
+
+def _number(n):
+    if type(n) is not int or not 0 <= n < 2**63:
+        raise ValueError("Expected a nonnegative 63-bit integer")
+    return n
+
+
+def _unpack_zstd(data, n):
+    limit = n * (CAPACITY + 1)
+    if not 1 <= n <= 64 or not 0 < zstd.frame_content_size(data) <= limit:
+        raise RuntimeError("Invalid segment size")
+    values = (
+        zstd.ZstdDecompressor().decompress(data, max_output_size=limit).split(b"\n")
+    )
+    if len(values) != n:
+        raise RuntimeError("Invalid segment count")
+    return values
+
+
+def _verify(raw, digest):
+    if sha256(raw).digest() != digest:
+        raise RuntimeError("Memory checksum failed")
 
 
 def _dictionary(raw):
@@ -56,13 +84,12 @@ class EventPages:
 
     def __init__(self, path, *, codec="zstd", cache_pages=32, read_only=False):
         if (
-            codec not in ("zstd", "splice", "seek")
+            codec not in ("zstd", "seek")
             or type(cache_pages) is not int
             or cache_pages < 0
         ):
             raise ValueError("Invalid page settings")
         self.codec = codec
-        self.encoder = None
         self.compressor = zstd.ZstdCompressor(level=3)
         self.index = defaultdict(list)
         self._seek = {}
@@ -154,35 +181,23 @@ class EventPages:
                 or "outcome" not in value
             ):
                 raise ValueError("Inconsistent event metadata")
-            rows.append(
-                (
-                    len(rows),
-                    raw,
-                    sha256(raw).digest() if self.codec == "splice" else None,
-                )
-            )
+            rows.append(raw)
             items.append([tick, tags, len(raw)])
         codec = self.codec
-        plain = b"\n".join(row[1] for row in rows)
+        plain = b"\n".join(rows)
         if codec == "seek":
-            anchor = rows[0][1]
+            anchor = rows[0]
             compressor = zstd.ZstdCompressor(
                 dict_data=_dictionary(anchor), level=3, write_checksum=True
             )
-            frames = [anchor] + [compressor.compress(row[1]) for row in rows[1:]]
+            frames = [anchor] + [compressor.compress(row) for row in rows[1:]]
             for item, frame in zip(items, frames, strict=True):
                 item.append(len(frame))
             count = len(rows)
             payload = b"".join(frames)
-        elif codec == "zstd":
+        else:
             payload = self.compressor.compress(plain)
             count = len(rows)
-        else:
-            if self.encoder is None:
-                self.encoder = LiveEncoder(PAGE, PAGE, quality=100)
-            payload, count, updates, codec = _pack_segment(self.encoder, rows, codec)
-            for item, (_, _, fix, _) in zip(items, updates, strict=True):
-                item.append(fix.hex())
         checksum = sha256(payload if codec == "seek" else plain).hexdigest()
         meta = self.compressor.compress(
             dump([codec, count, checksum, author, items]).encode()
@@ -215,25 +230,9 @@ class EventPages:
             "SELECT directory,digest,data FROM event_pages WHERE start=?", (start,)
         ).fetchone()
         codec, count, checksum, author, items = self._directory(start, meta, digest)
-        if codec == "zstd":
-            values = _unpack_zstd(data, count)
-        else:
-            decoded = (_decode_splice if codec == "splice" else _decode_packed)(
-                data, count
-            )
-            values = []
-            offset = 0
-            for _, _, size, fix in items:
-                raw = decoded[offset : offset + size]
-                if fix:
-                    raw = np.bitwise_xor(
-                        raw,
-                        np.frombuffer(
-                            zlib.decompress(bytes.fromhex(fix)), dtype=np.uint8
-                        ),
-                    )
-                values.append(raw.tobytes())
-                offset += size
+        if codec != "zstd":
+            raise ValueError(f"Unsupported event page codec: {codec}")
+        values = _unpack_zstd(data, count)
         _verify(b"\n".join(values), bytes.fromhex(checksum))
         # Repeated tag sets can occupy more RAM than the compressed database.
         # Keep immutable groups and give each caller a separate mutable list.
@@ -275,6 +274,3 @@ class EventPages:
         self.page.cache_clear()
         self._labels.cache_clear()
         self.db.close()
-        if self.encoder:
-            self.encoder.close()
-            self.encoder = None

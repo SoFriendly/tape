@@ -15,7 +15,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from tape import Branch, Memory
-from tape.campaign import dump
+from tape.event_pages import dump
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
