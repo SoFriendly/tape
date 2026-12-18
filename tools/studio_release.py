@@ -198,7 +198,9 @@ def main():
             "runner": launcher("studio"),
             "review_runner": launcher("review"),
             "refresh": args.refresh_sdk,
-            "sdk": projection(config["dependency"]) if "dependency" in config else None,
+            "sdk": projection(config["dependency"])
+            if args.refresh_sdk and "dependency" in config
+            else None,
         }
         subprocess.run(
             [
