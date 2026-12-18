@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from .auto_attempts import (
-    OBSERVATION,
+    is_observation,
     change_keys,
     conditions,
     digest,
@@ -240,7 +240,7 @@ def warning(user, root, event, *, now=None, dedupe=False):
     feedback = card.get("feedback")
     observed = (
         f" User reported “{feedback['quote']}” (turn {feedback['turn']})."
-        if feedback and OBSERVATION.fullmatch(feedback.get("quote", ""))
+        if feedback and is_observation(feedback.get("quote", ""))
         else ""
     )
     if e.get("edit_time") and observed:

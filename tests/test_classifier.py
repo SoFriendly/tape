@@ -28,3 +28,19 @@ class LocalClassifierTests(TestCase):
                 len(r.memory),
             )
             self.assertIn("Postgres", reply)
+
+    def test_observation_location_and_retraction_paraphrases(self):
+        from tape.auto_attempts import is_observation
+        from tape.corrections import _edit
+        from tape.location_checks import target
+
+        self.assertTrue(is_observation("The animation feels super laggy now"))
+        self.assertFalse(is_observation("Could this be a regression?"))
+        self.assertEqual(
+            target("Power cycle the workbench", ["workbench"]),
+            "statement.occupant.workbench",
+        )
+        choice = _edit("Forget my earlier preference about shipping updates.")
+        self.assertIsNotNone(choice)
+        self.assertEqual(choice.subject, "statement.preference.shipping_updates")
+        self.assertIsNone(choice.value)

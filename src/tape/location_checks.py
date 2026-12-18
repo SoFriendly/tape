@@ -7,21 +7,11 @@ import sqlite3
 import time
 from contextlib import closing
 
+from . import classifier
 from .peer import digest
 from .preflight import latest
 from .recorder import session
-from .statements import _ACTION_VERBS, _PRIVATE, _SENSITIVE, _TOPIC, extract, record
-
-_REQUEST = re.compile(
-    r"(?:^|[.,!]\s+)(?:and\s+)?(?:(?:can|could|would) you |you can )?(?:please )?(?:actually )?"
-    rf"(?:{_ACTION_VERBS})\b"
-    r"(?: [\w-]+){0,6}? (?:via|through|over|on|to|at) (?:the |our |my )?",
-    re.IGNORECASE,
-)
-_EXCLUDE = re.compile(
-    r"\b(?:not|no|never|or|instead|unless|if|when|before|after|maybe|might|except|without|explain|example|document|write|report|how|why|whether|later|tomorrow|avoid|stop|cancel|non|will|wouldn|don|didn|can['’]t)\b",
-    re.IGNORECASE,
-)
+from .statements import _PRIVATE, _SENSITIVE, _TOPIC, extract, record
 
 
 def target(text, locations):
@@ -29,27 +19,28 @@ def target(text, locations):
         not isinstance(text, str)
         or not text.isprintable()
         or not 1 <= len(text) <= 450
-        or _EXCLUDE.search(text)
         or _PRIVATE.search(text)
         or _SENSITIVE.search(text)
+        or not classifier.available()
     ):
         return None
-    starts = list(_REQUEST.finditer(text.strip()))
-    if len(starts) != 1:
+    stripped = text.strip()
+    pred = classifier.predict("location_action", stripped)
+    if not pred or pred[0] != "action":
         return None
     places = []
     for name in locations:
         if not isinstance(name, str) or not re.fullmatch(_TOPIC, name):
             raise ValueError("Expected a short location name")
         for match in re.finditer(
-            r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", text.strip(), re.IGNORECASE
+            r"(?<![\w-])" + re.escape(name) + r"(?![\w-])", stripped, re.IGNORECASE
         ):
             places.append((name, match))
-    if len(places) != 1 or places[0][1].start() != starts[0].end():
+    if len(places) != 1:
         return None
     name, match = places[0]
     if not re.match(
-        r"(?:$|[.!?]| and )", text.strip()[match.end() :], re.IGNORECASE
+        r"(?:$|[.!?]| and )", stripped[match.end() :], re.IGNORECASE
     ) or extract(text, locations):
         return None
     resolved = record("occupant", name, None)

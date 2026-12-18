@@ -143,6 +143,25 @@ def _edit(text):
             return _Choice(
                 named[0], value and value.casefold(), prior and prior.casefold(), switch
             )
+    # Local decision-head fallback for natural-language withdrawals/reversals.
+    from . import classifier
+
+    if classifier.available():
+        pred = classifier.predict("statement", text.strip())
+        if pred and pred[0] == "retraction" and pred[1] >= 0.70:
+            topic_match = re.search(
+                r"\b(?:for|on|about) (?:the |our |my )?(" + _TOPIC + r")[.!]?$",
+                text.strip(),
+                re.IGNORECASE,
+            )
+            if topic_match and not _AMBIGUOUS.search(topic_match[1]):
+                kind = (
+                    "decision"
+                    if re.search(r"\b(?:decision|choice)\b", text, re.IGNORECASE)
+                    else "preference"
+                )
+                if named := statement_record(kind, topic_match[1], None):
+                    return _Choice(named[0], None, None, False)
     return None
 
 

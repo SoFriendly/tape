@@ -11,10 +11,6 @@ from . import catalog, deck_history
 from . import transcripts as tr
 from .source_time import asks_as_of
 
-_REQUEST = re.compile(
-    r"(?i)^(?:(?:can|could|would|will) you |how (?:do|did|can|should) (?:i|we|you) |please )?"
-    r"(?:re)?(?:publish|deploy|ship|push)\b"
-)
 _RECEIPT = re.compile(
     r"(?m)^Deployed ([a-z0-9][a-z0-9-]{0,62}) triggers(?: \([0-9.]+ sec\))?\n"
     r"[ \t]+([a-z0-9][a-z0-9.-]{1,120}) \(custom domain\)\n"
@@ -159,20 +155,21 @@ def recall(home, event, *, before=None):
     """Match one target in this recorded workspace, including a registered child."""
     prompt = event.get("prompt")
     cwd = event.get("cwd")
+    from . import classifier
+
     if (
         event.get("hook_event_name", "UserPromptSubmit") != "UserPromptSubmit"
         or not isinstance(prompt, str)
         or not isinstance(cwd, str)
         or len(prompt) > 280
-        or not _REQUEST.match(prompt.strip())
-        or re.search(
-            r"(?i)\b(?:not|never|without|instead|except|unless|if|don.t|staging|preview|dry.run|git|github|commit|branch|origin|rollback|pypi)\b",
-            prompt,
-        )
+        or not classifier.available()
         or asks_as_of(prompt)
         or not deck_history.owner(home)
         or not tr.enabled(home)
     ):
+        return
+    pred = classifier.predict("deploy_request", prompt.strip())
+    if not pred or pred[0] != "deploy":
         return
     words = set(re.findall(r"[a-z0-9]+", prompt.lower()))
     if not words.intersection(

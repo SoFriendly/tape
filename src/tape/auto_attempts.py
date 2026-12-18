@@ -75,13 +75,23 @@ _CHECK = re.compile(
 _FAILED = re.compile(
     r"(?m)^(?:=+ )?([1-9]\d{0,4} failed(?:, \d{1,5} (?:passed|subtests passed|skipped|deselected|xfailed|warnings?|errors?))*)(?= in | =|$)"
 )
-# Human observations are never inferred from a diff or a rejected edit.
-OBSERVATION = re.compile(
-    r"(?i)(?:retries|latency|memory usage|retry time|load time|errors|failures|ghosting|flicker|battery drain|build time|startup time|cpu usage) (?:doubled|tripled|increased|got worse|regressed|spiked)"
-)
-_REJECT = re.compile(
-    r"(?i)\b(revert (?:that|this|it)|undo (?:that|this)|(?:that |it |this )?didn['’]t work|that made it worse)\b"
-)
+
+
+def is_observation(text):
+    """Classify a short human regression/problem observation using the local model."""
+    from . import classifier
+
+    if (
+        not isinstance(text, str)
+        or not 4 <= len(text.strip()) <= 64
+        or "\n" in text
+        or "?" in text
+        or not text.isprintable()
+        or not classifier.available()
+    ):
+        return False
+    pred = classifier.predict("outcome", text.strip(" ,;."))
+    return bool(pred and pred[0] in ("regression", "problem"))
 
 
 def writes(cmd):
@@ -252,22 +262,35 @@ class Trace:
         if not isinstance(text, str):
             return
         self.baseline = None
+        from . import classifier
+        from .auto_recall import _SENSITIVE
+
+        stripped = text.strip()
         if (
-            len(text) < 320
-            and (m := _REJECT.search(text))
-            and not re.search(
-                r"(?i)\b(?:if|don't|do not|never|unless|would|when|why|whether)\b", text
-            )
-            and "?" not in text
+            stripped
+            and len(stripped) < 320
+            and "?" not in stripped
+            and classifier.available()
         ):
-            report = re.fullmatch(
-                r"(?i)([a-z ]{4,48}?)[, .!]+(?:please )?(?:revert (?:it|that|this)|undo (?:that|this))[.! ]*",
-                text.strip(),
-            )
-            if len(self.files) == 1 and report and OBSERVATION.fullmatch(report[1]):
-                self.feedback[next(iter(self.files))] = (self.turn, report[1])
-            self.record("rejected", self.files, "user", m[0])
-            return
+            sentences = [
+                s.strip()
+                for s in re.split(r"(?<=[.!])\s+|\n+", stripped)
+                if s.strip() and not _SENSITIVE.search(s)
+            ]
+            if sentences:
+                preds = classifier.predict_batch("attempt_feedback", sentences) or []
+                for sentence, (label, _conf) in zip(sentences, preds, strict=True):
+                    if label == "reject":
+                        parts = re.split(r"[,.;!]+", sentence, maxsplit=1)
+                        if len(self.files) == 1 and len(parts) == 2:
+                            lead = parts[0].strip()
+                            if is_observation(lead):
+                                self.feedback[next(iter(self.files))] = (
+                                    self.turn,
+                                    lead,
+                                )
+                        self.record("rejected", self.files, "user", sentence)
+                        return
         self.files.clear()
         self.feedback.clear()
         self.tags = conditions(text)

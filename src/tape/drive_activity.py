@@ -148,7 +148,7 @@ def attempt(root, stream, card):
     else:
         text = OUTCOMES[outcome] + " in " + file + ". Cause unverified."
     feedback = card.get("feedback", {}).get("quote", "")
-    if aa.OBSERVATION.fullmatch(feedback):
+    if aa.is_observation(feedback):
         text += " User reported " + feedback.lower() + "."
     return {
         "kind": "attempt",
