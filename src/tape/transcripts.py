@@ -901,8 +901,14 @@ def search(
         pool = max(limit * 4, 32) if order == "relevance" else limit
         pool_offset = 0 if order == "relevance" else offset
         rows = run_match(_fts_expr(column, tokens, "AND"), pool, pool_offset)
-        if not rows:
-            rows = run_match(_fts_expr(column, tokens, "OR"), pool, pool_offset)
+        if len(rows) < pool:
+            seen = {r[0] for r in rows}
+            for r in run_match(_fts_expr(column, tokens, "OR"), pool, pool_offset):
+                if r[0] not in seen:
+                    rows.append(r)
+                    seen.add(r[0])
+                    if len(rows) >= pool:
+                        break
 
     if fallback_used and order == "relevance" and len(rows) > 1:
         from . import classifier
