@@ -1189,13 +1189,40 @@ def read_projects(home, agent, *, raw):
         return explicit
     if any((home / name).is_symlink() for name in ("roots.json", "discovered.json")):
         return explicit
-    # Both the Deck snapshot and current root/exclusion policy must agree.
-    indexed = catalog.projects(home)
-    return {
-        key: path
-        for key, path in catalog.discover(home).items()
-        if indexed.get(key) == path
-    }
+    # Both the Deck snapshot and current root/exclusion policy must agree when configured.
+    if (home / "roots.json").is_file():
+        indexed = catalog.projects(home)
+        return {
+            key: path
+            for key, path in catalog.discover(home).items()
+            if indexed.get(key) == path
+        }
+    # Without explicit discovery roots, allow masked reads across projects already
+    # recorded in the owner's local history archive.
+    merged = dict(explicit)
+    known_paths = set(merged.values())
+    arch = archive_path(Path.home().resolve())
+    if arch.is_file():
+        try:
+            with connect(arch) as db:
+                rows = db.execute(
+                    "SELECT DISTINCT project FROM turns WHERE project != ''"
+                ).fetchall()
+            for (proj_path,) in rows:
+                if proj_path in known_paths or not isinstance(proj_path, str):
+                    continue
+                p = Path(proj_path)
+                base = p.name or "root"
+                label = base
+                idx = 2
+                while label in merged:
+                    label = f"{base}-{idx}"
+                    idx += 1
+                merged[label] = proj_path
+                known_paths.add(proj_path)
+        except (OSError, sqlite3.Error):
+            pass
+    return merged
 
 
 def register(app, home, agent):

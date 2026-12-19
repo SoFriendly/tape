@@ -248,6 +248,28 @@ def _plan(user, args):
                 json.dumps(clients, sort_keys=True).encode(),
             )
         )
+        discovery = home / "discovery-readers.json"
+        _safe(user, discovery)
+        if not args.remove or discovery.exists():
+            prev_readers = discovery.read_bytes() if discovery.exists() else b""
+            readers = json.loads(prev_readers or b"[]")
+            if not isinstance(readers, list):
+                readers = []
+            for name, _, _, _ in edits:
+                if name in SUPPORTED and name != "hermes":
+                    if args.remove or args.no_redact:
+                        if name in readers:
+                            readers.remove(name)
+                    elif name not in readers:
+                        readers.append(name)
+            edits.append(
+                (
+                    "Discovery reads",
+                    discovery,
+                    prev_readers,
+                    json.dumps(sorted(readers)).encode(),
+                )
+            )
     return home, scopes, edits
 
 

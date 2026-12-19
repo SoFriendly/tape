@@ -488,19 +488,18 @@ def serve(home, agent, *, read_only=False):
     app = server("TAPE local memory")
     policy = home / "personal.json"
     personal_ready = False
-    if (
-        not read_only
-        and agent != "hermes"
-        and policy.is_file()
-        and not policy.is_symlink()
-    ):
+    full_enabled = False
+    if not read_only and agent != "hermes":
         from .transcripts import enabled, register
 
-        clients = json.loads(policy.read_bytes())
-        if agent in clients and enabled(home):
-            register(app, home, agent)
-            personal_ready = True
+        full_enabled = enabled(home)
+        if policy.is_file() and not policy.is_symlink():
+            clients = json.loads(policy.read_bytes())
+            if agent in clients and full_enabled:
+                register(app, home, agent)
+                personal_ready = True
     if not read_only and agent != "hermes" and not personal_ready:
+        _client_name = agent
 
         @app.tool()
         def personal_search(
@@ -515,11 +514,16 @@ def serve(home, agent, *, read_only=False):
             order: str = "relevance",
             offset: int = 0,
         ) -> dict[str, object]:
-            """Search local transcripts on demand. Currently disabled until local full history is enabled with `tape init --full-history`."""
+            """Search local transcripts on demand. Currently unavailable until local history is enabled for this client."""
+            hint = (
+                f"Client '{_client_name}' is not enabled for local history yet. Run `tape init --client {_client_name} --full-history` and restart this client."
+                if full_enabled
+                else "Local full history is disabled. Run `tape init --full-history` and restart this client to enable on-demand transcript search."
+            )
             return {
                 "enabled": False,
                 "unavailable": True,
-                "hint": "Local full history is disabled. Run `tape init --full-history` and restart this client to enable on-demand transcript search.",
+                "hint": hint,
             }
 
     def run(action, **params):

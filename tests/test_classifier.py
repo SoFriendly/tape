@@ -151,3 +151,40 @@ class LocalClassifierTests(TestCase):
                     for lead in found["leads"]
                 )
             )
+
+    def test_discovery_readers_fallback_without_roots_json(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from tape import transcripts as tr
+
+        with TemporaryDirectory() as root:
+            user = Path(root).resolve()
+            home = user / ".local/share/tape-studio"
+            home.mkdir(parents=True)
+            proj_a = str(user / "alpha")
+            proj_b = str(user / "cozy-railways")
+            (home / "projects.json").write_text(json.dumps({"alpha": proj_a}))
+            (home / "discovery-readers.json").write_text(json.dumps(["codex"]))
+            with patch.object(Path, "home", return_value=user):
+                with tr.connect(tr.archive_path(user), write=True) as db:
+                    tr.append(
+                        db,
+                        [
+                            tr.turn(
+                                proj_b,
+                                "codex",
+                                "s1",
+                                0,
+                                1700000001,
+                                "assistant",
+                                "Installed v0.1.8 on iPad mini.",
+                                "{}",
+                            )
+                        ],
+                    )
+                readable = tr.read_projects(home, "codex", raw=False)
+            self.assertIn("alpha", readable)
+            self.assertIn("cozy-railways", readable)
+            self.assertEqual(readable["cozy-railways"], proj_b)
