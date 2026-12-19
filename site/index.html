@@ -75,6 +75,9 @@ code, pre { font-family: var(--mono); }
 .wrap { max-width: 960px; margin: 0 auto; padding: 0 28px; }
 
 header { padding: 28px 0; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.head-nav { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+.head-nav a:hover { color: var(--ink); }
 .brand { display: inline-flex; align-items: center; gap: 12px; font: 600 18px var(--sans); letter-spacing: -0.03em; }
 .logo {
   font: 18px/1 ui-monospace, Menlo, monospace; color: #1e1e19; background: var(--orange);
@@ -475,6 +478,10 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
       <div class="logo" aria-hidden="true">◉<b>━</b>◉</div>
       <span>TAPE</span>
     </a>
+    <nav class="head-nav" aria-label="Primary">
+      <a href="/docs/">Docs</a>
+      <a href="https://github.com/SoFriendly/tape">GitHub</a>
+    </nav>
   </div>
 </header>
 
@@ -655,6 +662,7 @@ h2 { margin: 0 0 64px; font: 500 clamp(24px, 3vw, 32px)/1.15 var(--sans); letter
       </div>
       <nav class="menu" aria-label="Footer">
         <ul>
+          <li><a href="/docs/"><span>Docs</span></a></li>
           <li><a href="#seek"><span>Seek</span></a></li>
           <li><a href="#deck"><span>Deck</span></a></li>
           <li><a href="https://github.com/SoFriendly/tape"><span>GitHub</span></a></li>

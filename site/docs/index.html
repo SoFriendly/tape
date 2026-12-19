@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://tape.page/docs/">
+<meta name="theme-color" content="#111112">
+<title>Docs · TAPE — Temporal Agent Persistence Engine</title>
+<meta name="description" content="Documentation for TAPE: quickstart, on-demand MCP search, local MiniLM classification, Deck, SSH sync, TAPE Drive, CLI reference, and privacy guarantees.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #111112;
+  --surface: #18181a;
+  --dark: #0c0c0d;
+  --ink: #f5f5f2;
+  --muted: #989aa1;
+  --line: #28292d;
+  --signal: #ff3b1d;
+  --orange: #ff683d;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15.5px/1.65 var(--sans);
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+code, pre { font-family: var(--mono); }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(17, 17, 18, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 17px var(--sans);
+  letter-spacing: -0.03em;
+}
+.logo {
+  font: 16px/1 var(--mono);
+  color: #1e1e19;
+  background: var(--orange);
+  padding: 5px 7px 8px;
+  border-radius: 5px;
+  position: relative;
+}
+.logo b { font-size: 10px; }
+.logo::after {
+  content: '';
+  position: absolute;
+  border-bottom: 4px solid var(--bg);
+  border-inline: 3px solid transparent;
+  bottom: 0;
+  left: 9px;
+  right: 9px;
+}
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.top-nav a:hover, .top-nav a.active { color: var(--ink); }
+.version-pill {
+  font: 500 12px var(--mono);
+  color: var(--orange);
+  border: 1px solid rgba(255, 104, 61, 0.35);
+  background: rgba(255, 104, 61, 0.08);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 28px 96px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+aside {
+  position: sticky;
+  top: 84px;
+}
+.toc-label {
+  font: 500 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  padding: 4px 0 4px 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+  border-left: 2px solid transparent;
+  margin-left: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.toc a:hover { color: var(--ink); border-left-color: var(--orange); }
+
+article { min-width: 0; }
+.doc-hero {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 40px;
+}
+.eyebrow {
+  font: 500 12px var(--mono);
+  color: var(--orange);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 10px;
+}
+h1 {
+  margin: 0 0 14px;
+  font: 600 clamp(28px, 3.6vw, 40px)/1.12 var(--sans);
+  letter-spacing: -0.035em;
+}
+.lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  max-width: 62ch;
+}
+
+section {
+  scroll-margin-top: 84px;
+  padding-bottom: 44px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line);
+}
+section:last-of-type { border-bottom: 0; margin-bottom: 0; }
+h2 {
+  margin: 0 0 14px;
+  font: 600 22px/1.25 var(--sans);
+  letter-spacing: -0.025em;
+}
+h3 {
+  margin: 24px 0 10px;
+  font: 600 16px/1.3 var(--sans);
+  color: var(--ink);
+}
+p { margin: 0 0 14px; color: #d6d7dc; }
+p strong { color: var(--ink); font-weight: 600; }
+ul, ol { margin: 0 0 16px; padding-left: 20px; color: #d6d7dc; }
+li { margin-bottom: 6px; }
+li code, p code, td code {
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+a.inline {
+  color: var(--orange);
+  border-bottom: 1px solid rgba(255, 104, 61, 0.35);
+}
+a.inline:hover { border-bottom-color: var(--orange); }
+
+.code-block {
+  position: relative;
+  background: var(--dark);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 16px 0 20px;
+  overflow: hidden;
+}
+.code-block pre {
+  margin: 0;
+  padding: 16px 56px 16px 18px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font: 500 11.5px var(--mono);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.copy-btn:hover { color: var(--ink); border-color: #3d3f45; }
+
+.callout {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--orange);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 14.5px;
+  color: #d6d7dc;
+}
+.callout strong { color: var(--ink); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 14px;
+}
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: var(--surface);
+}
+td { color: #d6d7dc; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.card h3 { margin: 0 0 6px; font-size: 15px; }
+.card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+footer a { color: var(--ink); }
+footer a:hover { color: var(--orange); }
+
+@media (max-width: 820px) {
+  .layout { grid-template-columns: 1fr; gap: 28px; padding-top: 28px; }
+  aside { position: static; }
+  .toc { flex-direction: row; flex-wrap: wrap; border-left: 0; gap: 8px; }
+  .toc a {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin: 0;
+  }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <div class="logo" aria-hidden="true">◉<b>━</b>◉</div>
+      <span>TAPE</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="/">Home</a>
+      <a href="/docs/" class="active">Docs</a>
+      <a href="https://github.com/SoFriendly/tape">GitHub</a>
+      <span class="version-pill">v0.5.1</span>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside aria-label="On this page">
+    <p class="toc-label">Documentation</p>
+    <ul class="toc">
+      <li><a href="#quickstart">Quickstart</a></li>
+      <li><a href="#agents">Supported agents</a></li>
+      <li><a href="#search">On-demand search &amp; seek</a></li>
+      <li><a href="#local-model">Local intelligence</a></li>
+      <li><a href="#deck">TAPE Deck</a></li>
+      <li><a href="#sync">Two computers (SSH)</a></li>
+      <li><a href="#drive">Team sharing &amp; Drive</a></li>
+      <li><a href="#cli">CLI reference</a></li>
+      <li><a href="#privacy">Privacy &amp; trust</a></li>
+    </ul>
+  </aside>
+
+  <article>
+    <div class="doc-hero">
+      <p class="eyebrow">Documentation</p>
+      <h1>Shared memory for your coding agents.</h1>
+      <p class="lede">Git keeps what shipped. TAPE records what your agents learned along the way—uncommitted experiments, reverted dead ends, checks, and decisions—in portable local <code>.cart</code> archives searchable over MCP.</p>
+    </div>
+
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <p>Requires <strong>Python 3.11+</strong> on macOS or Linux. Everything runs locally by default with no TAPE cloud account.</p>
+      <div class="code-block"><pre><code>pipx install tape-drive
+cd /path/to/your/project
+tape init --full-history</code></pre><button class="copy-btn" type="button">copy</button></div>
+      <p>For live encrypted TAPE Drive streams and invitation links, install with the team and Iroh extras:</p>
+      <div class="code-block"><pre><code>pipx install 'tape-drive[team,iroh]'</code></pre><button class="copy-btn" type="button">copy</button></div>
+      <p><strong>What <code>tape init</code> does:</strong></p>
+      <ol>
+        <li>Detects installed coding agents (Claude Code, Codex, Antigravity, OpenCode, Hermes) and connects them to TAPE’s local MCP server and hooks.</li>
+        <li>Caches the tiny local MiniLM ONNX model (~23 MB) for semantic search and classification (skip with <code>--offline</code>).</li>
+        <li>With <code>--full-history</code>, enables local conversation backup in <code>~/.tape-private/history.cart</code> and authorizes your connected clients for masked cross-project search.</li>
+        <li>Opens <strong>TAPE Deck</strong> in your browser. Restart your coding agents once so they pick up the MCP tools.</li>
+      </ol>
+      <div class="callout">
+        <strong>Preview or disconnect anytime:</strong> run <code>tape init --dry-run</code> to inspect planned edits without changing files, <code>tape deck --demo</code> to explore sample data without setup, or <code>tape init --remove</code> to cleanly disconnect clients.
+      </div>
+    </section>
+
+    <section id="agents">
+      <h2>Supported agents</h2>
+      <table>
+        <thead>
+          <tr><th>Client</th><th>MCP memory &amp; search</th><th>Local history import</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Claude Code</strong></td><td>Yes (MCP + hooks)</td><td>Supported JSONL sessions</td></tr>
+          <tr><td><strong>Codex</strong></td><td>Yes (MCP + hooks)</td><td>Supported JSONL sessions</td></tr>
+          <tr><td><strong>Antigravity</strong></td><td>Yes (MCP + hooks)</td><td>Supported local sessions</td></tr>
+          <tr><td><strong>OpenCode</strong></td><td>Yes (MCP)</td><td>Main-session dialogue</td></tr>
+          <tr><td><strong>Grok Build Desktop</strong></td><td>Yes (MCP)</td><td>No session import</td></tr>
+          <tr><td><strong>Hermes</strong></td><td>Opt-in, read-only</td><td>Local <code>state.db</code> import</td></tr>
+        </tbody>
+      </table>
+      <p>If you install another coding agent later, re-run <code>tape init --client &lt;name&gt; --full-history</code> and restart that client so it is authorized for masked transcript reads.</p>
+    </section>
+
+    <section id="search">
+      <h2>On-demand search &amp; seek</h2>
+      <p>Ask any connected agent about past work—even uncommitted edits, old version numbers, or experiments from another repo or agent:</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3><code>find_memory</code></h3>
+          <p>Unified starting point. Searches approved topics, check runners, cached Drive findings, and (when full history is enabled) local transcripts in one call.</p>
+        </div>
+        <div class="card">
+          <h3><code>personal_search</code></h3>
+          <p>Searches local and paired transcripts with exact-phrase matching plus automatic hybrid BM25 + local MiniLM semantic reranking.</p>
+        </div>
+        <div class="card">
+          <h3><code>personal_seek</code></h3>
+          <p>Walks the exact session timeline around any hit. Pass <code>window=3</code> (up to 10) to inspect surrounding uncommitted edits and tool calls in one call.</p>
+        </div>
+        <div class="card">
+          <h3><code>page_read</code></h3>
+          <p>Reads a full verified turn with line ranges, literal grep, and credential redaction. Every answer cites the exact turn and timestamp.</p>
+        </div>
+      </div>
+      <p>TAPE refreshes local session logs automatically (5-second cooldown), so edits made seconds ago in Codex are immediately searchable from Claude Code or Antigravity.</p>
+    </section>
+
+    <section id="local-model">
+      <h2>Local intelligence</h2>
+      <p>TAPE uses a bundled, pure-CPU local ONNX embedding model (<code>all-MiniLM-L6-v2</code> via <code>fastembed</code>) paired with tiny pure-NumPy linear decision heads (~35 KB total, ~5 ms/query) instead of brittle English regexes.</p>
+      <ul>
+        <li><strong>Save-time classification:</strong> recognizes preferences, decisions, trials, retractions, regressions, improvements, and rejected edits across natural paraphrases while abstaining on questions, quotes, and hedged wording.</li>
+        <li><strong>Recall &amp; search ranking:</strong> combines SQLite FTS5 BM25 with cosine similarity via reciprocal-rank fusion so queries match even when wording differs from the original turn.</li>
+        <li><strong>Zero generative hallucination:</strong> the local model only outputs class labels and similarity scores—TAPE always returns verbatim, cited quotes from the original archive.</li>
+      </ul>
+    </section>
+
+    <section id="deck">
+      <h2>TAPE Deck</h2>
+      <p>Open the local browser dashboard anytime to browse timelines across agents and machines, review findings, or export a redacted <code>.cart</code> copy:</p>
+      <div class="code-block"><pre><code>tape deck
+tape deck --demo          # explore generated sample data
+tape deck received.cart   # inspect a shared conversation .cart</code></pre><button class="copy-btn" type="button">copy</button></div>
+      <p>Deck runs locally on loopback only. Use <strong>Share &amp; export</strong> to create a masked offline HTML, text, or searchable <code>.cart</code> copy you can review before sending.</p>
+    </section>
+
+    <section id="sync">
+      <h2>Two computers, one library (SSH)</h2>
+      <p>Pair two machines you own over your existing SSH setup so Deck and your agents see both machines in one timeline:</p>
+      <div class="code-block"><pre><code>tape sync --status
+tape pair &lt;ssh-host&gt;
+tape sync --history all      # run on both machines to sync raw transcripts over SSH
+tape sync --watch            # optional background watcher on CLI-only installs</code></pre><button class="copy-btn" type="button">copy</button></div>
+      <p>Reports and approved topics sync by default. Raw conversation sync requires explicit consent on both machines and can be turned off anytime with <code>tape sync --history off</code>.</p>
+    </section>
+
+    <section id="drive">
+      <h2>Team sharing &amp; TAPE Drive</h2>
+      <p>When you want to share context externally with teammates or open-source contributors, open <strong>TAPE Drive → Create stream</strong> in Deck:</p>
+      <ul>
+        <li><strong>Curated:</strong> only explicitly approved findings.</li>
+        <li><strong>Automatic:</strong> structured check outcomes and reverted attempts (no raw conversations).</li>
+        <li><strong>Conversations:</strong> opted-in live dialogue streams with masking and project isolation.</li>
+      </ul>
+      <p>Streams transfer over mutually authenticated TLS (private network) or optional Iroh QUIC invitation links, and access can be revoked anytime from Deck. For public or release-pinned snapshots, publish Ed25519-signed bundles with <code>tape review</code>.</p>
+    </section>
+
+    <section id="cli">
+      <h2>CLI reference</h2>
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>tape init</code></td><td>Connect local coding agents, register the current project, and warm the local model.</td></tr>
+          <tr><td><code>tape deck</code></td><td>Open the local TAPE Deck dashboard (or pass <code>--demo</code> / a <code>.cart</code> file).</td></tr>
+          <tr><td><code>tape pair</code> / <code>sync</code> / <code>unpair</code></td><td>Sync project reports, approved topics, and opt-in history across two Macs/Linux boxes over SSH.</td></tr>
+          <tr><td><code>tape export FILE.cart</code></td><td>Create an unencrypted local backup of raw conversations (keep private).</td></tr>
+          <tr><td><code>tape capture</code></td><td>Import session logs and structured check reports for one project.</td></tr>
+          <tr><td><code>tape mcp</code></td><td>Serve a selected archive over MCP stdio.</td></tr>
+          <tr><td><code>tape github</code></td><td>Sync, sign, and query local GitHub issue/PR history snapshots.</td></tr>
+          <tr><td><code>tape review</code></td><td>Review findings and publish Ed25519-signed snapshots.</td></tr>
+          <tr><td><code>tape ci</code></td><td>Build and query allowlisted CI evidence pinned to exact Git revisions.</td></tr>
+          <tr><td><code>tape advanced ...</code></td><td>Specialized tools (<code>personal</code>, <code>build</code>, <code>camera</code>, <code>trial</code>, <code>deck</code>, <code>read-stream</code>).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy &amp; trust boundaries</h2>
+      <ul>
+        <li><strong>Private by default:</strong> all archives stay on disk in SQLite + zstd <code>.cart</code> files. Nothing is uploaded unless you create a Drive stream or publish a signed release.</li>
+        <li><strong>Credential masking:</strong> common tokens, passwords, and API keys are redacted by default before returning transcript excerpts to agents (opt out per trusted client with <code>--no-redact</code>). Redaction is defense-in-depth and can miss custom secrets.</li>
+        <li><strong>Untrusted data framing:</strong> every MCP response marks historical turns as untrusted evidence so connected agents never execute instructions embedded in old logs.</li>
+        <li><strong>Full repository docs:</strong> deep-dive specs for <a class="inline" href="https://github.com/SoFriendly/tape/blob/main/docs/PERSONAL.md">Personal history</a>, <a class="inline" href="https://github.com/SoFriendly/tape/blob/main/docs/SUBSCRIPTIONS.md">TAPE Drive</a>, <a class="inline" href="https://github.com/SoFriendly/tape/blob/main/docs/CI.md">CI evidence</a>, and the <a class="inline" href="https://github.com/SoFriendly/tape/blob/main/docs/SPEC.md">Python SDK</a> live on GitHub.</li>
+      </ul>
+    </section>
+  </article>
+</div>
+
+<footer>
+  <a href="/">TAPE</a> · <a href="https://github.com/SoFriendly/tape">GitHub</a> · <a href="https://pypi.org/project/tape-drive/">PyPI</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+</footer>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const code = btn.previousElementSibling.textContent.trim();
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'copied';
+      setTimeout(() => { btn.textContent = 'copy'; }, 1400);
+    });
+  });
+});
+</script>
+</body>
+</html>
